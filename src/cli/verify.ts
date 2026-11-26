@@ -48,6 +48,12 @@ export function findBanned(text: string, banned: (string | RegExp)[]): string[] 
   return hits;
 }
 
+/** true when each group's codes sit in one unbroken run of `order` */
+export function groupsTogether(order: string[], groupOf: Map<string, string | undefined>): boolean {
+  const runs = order.map((c) => groupOf.get(c)).filter((g, i, a) => i === 0 || g !== a[i - 1]);
+  return new Set(runs).size === runs.length;
+}
+
 const sha256 = (buf: Buffer | Uint8Array) => createHash("sha256").update(buf).digest("hex");
 const norm = (s: string) => s.replace(/\s+/g, " ").replace(/[“”]/g, '"').trim();
 
@@ -91,6 +97,8 @@ export async function verify(l: Loaded, o: VerifyOptions = {}): Promise<Check[]>
   const sessions = ["00000000-0000-4000-8000-000000000001", "11111111-2222-4333-8444-555555555555", "abcdefab-cdef-4abc-9def-abcdefabcdef"];
   let deterministic = true;
   let baselineFirst = true;
+  let together = true;
+  const groupOf = new Map(s.parts.clips.items.map((i) => [i.code, i.group]));
   let undrawable: string | undefined;
   const firsts = new Set<string>();
   // a repeats layout no draw can place throws: report it as a failed check, not a stack trace
@@ -108,6 +116,7 @@ export async function verify(l: Loaded, o: VerifyOptions = {}): Promise<Check[]>
     const [a, b] = ab;
     if (JSON.stringify(a) !== JSON.stringify(b)) deterministic = false;
     firsts.add(a.clips.join());
+    if (s.parts.clips.grouped && !groupsTogether(a.clips, groupOf)) together = false;
     if (s.parts.baseline) {
       const asked = new Set<string>();
       for (const blk of a.blocks) {
@@ -121,6 +130,7 @@ export async function verify(l: Loaded, o: VerifyOptions = {}): Promise<Check[]>
     check("orders are deterministic per session", deterministic);
     check("orders differ across sessions", clipCodes.length < 3 || firsts.size > 1);
     if (s.parts.baseline) check("each clip's still is rated before the clip", baselineFirst);
+    if (s.parts.clips.grouped) check("grouped orders keep each group's clips together", together);
   }
 
   // 4. blinding: nothing that names a model before the reveal

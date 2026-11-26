@@ -237,6 +237,9 @@
               },
               "additionalProperties": false
             },
+            "grouped": {
+              "type": "boolean"
+            },
             "repeats": {
               "type": "object",
               "properties": {
@@ -394,6 +397,10 @@
               "link": {
                 "type": "string",
                 "format": "uri"
+              },
+              "group": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
               }
             },
             "required": [

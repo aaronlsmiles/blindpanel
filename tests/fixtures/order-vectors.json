@@ -463,5 +463,371 @@
     "x10"
    ]
   }
+ ],
+ "groups": [
+  {
+   "seed": "demo",
+   "participant": "00000000-0000-4000-8000-000000000000",
+   "items": [
+    {
+     "code": "x0",
+     "group": "g3"
+    },
+    {
+     "code": "x1",
+     "group": "g2"
+    },
+    {
+     "code": "x2",
+     "group": "g3"
+    },
+    {
+     "code": "x3",
+     "group": "g5"
+    },
+    {
+     "code": "x4",
+     "group": "g2"
+    },
+    {
+     "code": "x5",
+     "group": "g4"
+    },
+    {
+     "code": "x6",
+     "group": "g3"
+    },
+    {
+     "code": "x7",
+     "group": "g5"
+    },
+    {
+     "code": "x8",
+     "group": "g2"
+    },
+    {
+     "code": "x9",
+     "group": "g6"
+    }
+   ],
+   "order": [
+    "x6",
+    "x2",
+    "x0",
+    "x5",
+    "x7",
+    "x3",
+    "x8",
+    "x4",
+    "x1",
+    "x9"
+   ]
+  },
+  {
+   "seed": "demo",
+   "participant": "a",
+   "items": [
+    {
+     "code": "x0",
+     "group": "g3"
+    },
+    {
+     "code": "x1",
+     "group": "g2"
+    },
+    {
+     "code": "x2",
+     "group": "g3"
+    },
+    {
+     "code": "x3",
+     "group": "g5"
+    },
+    {
+     "code": "x4",
+     "group": "g2"
+    },
+    {
+     "code": "x5",
+     "group": "g4"
+    },
+    {
+     "code": "x6",
+     "group": "g3"
+    },
+    {
+     "code": "x7",
+     "group": "g5"
+    },
+    {
+     "code": "x8",
+     "group": "g2"
+    },
+    {
+     "code": "x9",
+     "group": "g6"
+    }
+   ],
+   "order": [
+    "x6",
+    "x0",
+    "x2",
+    "x3",
+    "x7",
+    "x8",
+    "x4",
+    "x1",
+    "x5",
+    "x9"
+   ]
+  },
+  {
+   "seed": "groups-demo-1",
+   "participant": "00000000-0000-4000-8000-000000000000",
+   "items": [
+    {
+     "code": "x0",
+     "group": "g3"
+    },
+    {
+     "code": "x1",
+     "group": "g2"
+    },
+    {
+     "code": "x2",
+     "group": "g3"
+    },
+    {
+     "code": "x3",
+     "group": "g5"
+    },
+    {
+     "code": "x4",
+     "group": "g2"
+    },
+    {
+     "code": "x5",
+     "group": "g4"
+    },
+    {
+     "code": "x6",
+     "group": "g3"
+    },
+    {
+     "code": "x7",
+     "group": "g5"
+    },
+    {
+     "code": "x8",
+     "group": "g2"
+    },
+    {
+     "code": "x9",
+     "group": "g6"
+    }
+   ],
+   "order": [
+    "x3",
+    "x7",
+    "x1",
+    "x4",
+    "x8",
+    "x5",
+    "x9",
+    "x6",
+    "x0",
+    "x2"
+   ]
+  },
+  {
+   "seed": "groups-demo-1",
+   "participant": "a",
+   "items": [
+    {
+     "code": "x0",
+     "group": "g3"
+    },
+    {
+     "code": "x1",
+     "group": "g2"
+    },
+    {
+     "code": "x2",
+     "group": "g3"
+    },
+    {
+     "code": "x3",
+     "group": "g5"
+    },
+    {
+     "code": "x4",
+     "group": "g2"
+    },
+    {
+     "code": "x5",
+     "group": "g4"
+    },
+    {
+     "code": "x6",
+     "group": "g3"
+    },
+    {
+     "code": "x7",
+     "group": "g5"
+    },
+    {
+     "code": "x8",
+     "group": "g2"
+    },
+    {
+     "code": "x9",
+     "group": "g6"
+    }
+   ],
+   "order": [
+    "x3",
+    "x7",
+    "x9",
+    "x5",
+    "x0",
+    "x6",
+    "x2",
+    "x1",
+    "x4",
+    "x8"
+   ]
+  },
+  {
+   "seed": "demo",
+   "participant": "00000000-0000-4000-8000-000000000000",
+   "items": [
+    {
+     "code": "y0",
+     "group": "g2"
+    },
+    {
+     "code": "y1",
+     "group": "g2"
+    },
+    {
+     "code": "y2",
+     "group": "g2"
+    },
+    {
+     "code": "y3",
+     "group": "g2"
+    },
+    {
+     "code": "y4",
+     "group": "g2"
+    }
+   ],
+   "order": [
+    "y3",
+    "y0",
+    "y4",
+    "y2",
+    "y1"
+   ]
+  },
+  {
+   "seed": "demo",
+   "participant": "a",
+   "items": [
+    {
+     "code": "y0",
+     "group": "g2"
+    },
+    {
+     "code": "y1",
+     "group": "g2"
+    },
+    {
+     "code": "y2",
+     "group": "g2"
+    },
+    {
+     "code": "y3",
+     "group": "g2"
+    },
+    {
+     "code": "y4",
+     "group": "g2"
+    }
+   ],
+   "order": [
+    "y0",
+    "y3",
+    "y4",
+    "y2",
+    "y1"
+   ]
+  },
+  {
+   "seed": "groups-demo-1",
+   "participant": "00000000-0000-4000-8000-000000000000",
+   "items": [
+    {
+     "code": "y0",
+     "group": "g2"
+    },
+    {
+     "code": "y1",
+     "group": "g2"
+    },
+    {
+     "code": "y2",
+     "group": "g2"
+    },
+    {
+     "code": "y3",
+     "group": "g2"
+    },
+    {
+     "code": "y4",
+     "group": "g2"
+    }
+   ],
+   "order": [
+    "y2",
+    "y0",
+    "y1",
+    "y3",
+    "y4"
+   ]
+  },
+  {
+   "seed": "groups-demo-1",
+   "participant": "a",
+   "items": [
+    {
+     "code": "y0",
+     "group": "g2"
+    },
+    {
+     "code": "y1",
+     "group": "g2"
+    },
+    {
+     "code": "y2",
+     "group": "g2"
+    },
+    {
+     "code": "y3",
+     "group": "g2"
+    },
+    {
+     "code": "y4",
+     "group": "g2"
+    }
+   ],
+   "order": [
+    "y0",
+    "y1",
+    "y2",
+    "y4",
+    "y3"
+   ]
+  }
  ]
 }

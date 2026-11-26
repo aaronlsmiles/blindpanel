@@ -102,6 +102,21 @@ parts:
 
 The visitor answers a repeat like any clip; its answer is stored under the repeat's own code. Nothing on the page says a clip is repeated, but `study.json` lists the repeats: each repeat's code, its original's code and its position. The browser needs them to derive the order, and a repeat's video address is its original's file, so anyone who reads `study.json` can tell which clips come twice. `blindpanel export` writes a repeat's answers as rows of their own, keyed `<ref>#repeat`. The results page, `blindpanel report` and `verify`'s reference-ratings check count the original clips only. The instrument lock does not cover repeats: they are design, not wording, so adding them keeps the wording hash.
 
+### Groups (takes shown back to back)
+
+```yaml
+parts:
+  clips:
+    grouped: true            # each group's clips back to back
+items:
+  clips:
+    - { id: take-1, reference: shot-a, file: take-1.mp4, label: Model A, group: shot-a }
+    - { id: take-2, reference: shot-a, file: take-2.mp4, label: Model B, group: shot-a }
+    - { id: take-3, reference: shot-b, file: take-3.mp4, label: Model A, group: shot-b }
+```
+
+With `grouped: true`, every clip needs a `group` (letters, digits, `.`, `_` or `-`), and the visitor sees the clips of one group one after another. The order of the groups, and of the clips inside each, is seeded per visitor ([order.md](order.md), "Groups"). A `group` without `grouped: true` is refused, and so are repeats in a grouped study. Labels ship in `study.json`, so a label must not name a model; `verify`'s banned-term scan covers them. Grouping does not change the wording hash.
+
 ## Items
 
 ```yaml

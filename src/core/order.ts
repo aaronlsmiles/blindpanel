@@ -72,12 +72,36 @@ export async function withRepeats(originals: readonly string[], key: string, rep
   throw new Error(`no order puts every repeat at least ${rep.min_gap} places after its original`);
 }
 
+/**
+ * docs/order.md, "Groups": the distinct group labels, in first-appearance order, shuffled from
+ * "<seed>:groups:<participant>"; then each group's codes, in study order, shuffled from
+ * "<seed>:clips:<participant>:<group>"; the groups concatenated in the shuffled label order.
+ * scripts/order_ref.py (`order_with_groups`) is the reference.
+ */
+export async function withGroups(items: readonly { code: string; group: string }[], seed: string, participant: string): Promise<string[]> {
+  const labels: string[] = [];
+  for (const i of items) {
+    if (typeof i.group !== "string") throw new Error(`clip ${i.code} has no group`);
+    if (!labels.includes(i.group)) labels.push(i.group);
+  }
+  const out: string[] = [];
+  for (const g of await shuffle(labels, orderKey(seed, "groups", participant))) {
+    const codes = items.filter((i) => i.group === g).map((i) => i.code);
+    out.push(...(await shuffle(codes, `${orderKey(seed, "clips", participant)}:${g}`)));
+  }
+  return out;
+}
+
 export async function participantOrder(study: Study, participant: string): Promise<ParticipantOrder> {
   const part = study.parts.clips;
   // without repeats this is every code, so a 0.1/0.2 study's order is unchanged
   const originals = originalClipCodes(study);
   const key = orderKey(study.seed, "clips", participant);
-  const clips = part.repeats ? await withRepeats(originals, key, part.repeats) : await shuffle(originals, key);
+  const clips = part.grouped
+    ? await withGroups(part.items.map((i) => ({ code: i.code, group: i.group! })), study.seed, participant)
+    : part.repeats
+      ? await withRepeats(originals, key, part.repeats)
+      : await shuffle(originals, key);
   const baseline = study.parts.baseline
     ? await shuffle(study.panels.map((p) => p.code), orderKey(study.seed, "baseline", participant))
     : [];

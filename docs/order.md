@@ -28,3 +28,17 @@ A study may show some clips twice, as attention checks (`parts.clips.repeats` in
 The schema refuses a layout that this search could miss. Sort the repeats by position. The k-th (from 0) has s_k usable places: the positions at or before its own minus `min_gap` that no other repeat takes. One draw then succeeds with probability P = Π (s_k − k) / (n − k), where n is the number of original clips (`repeatPlacementChance` in `src/core/order.ts`). A layout with P = 0 is refused as one that cannot be placed. A layout with P below 0.0028 is refused too: all 10,000 draws could fail. For example, 55 clips with repeats at positions 30 and 52 and `min_gap: 5` give P = 25/55 × 45/54 ≈ 0.379.
 
 `scripts/order_ref.py` implements this too (`order_with_repeats`), and `tests/repeats.test.ts` checks the TypeScript against its vectors. A study without repeats orders exactly as before.
+
+## Groups
+
+A study may keep clips that belong together back to back, such as several takes of one shot (`parts.clips.grouped: true`, and a `group` on every clip in `study.yaml`). The order of the groups, and of the clips within each group, is still seeded per participant:
+
+1. List the distinct group labels in the order they first appear among the clips in `study.yaml`.
+2. Shuffle the labels from `key = "<seed>:groups:<participant>"`, as above.
+3. For each label in that order, shuffle the group's clip codes (in `study.yaml` order) from `key = "<seed>:clips:<participant>:<group>"`, and append them.
+
+`session_size` and `extend` then split this order into blocks as usual, so a block boundary can fall inside a group. A grouped study takes no repeats.
+
+The browser needs the labels to derive the order, so `study.json` carries each clip's `group`. A label must therefore name nothing the reveal hides: `verify` scans `study.json` for banned terms, labels included, and checks that every drawn order keeps each group together. Grouping is design, not wording, so the instrument hash is unchanged.
+
+`scripts/order_ref.py` implements this too (`order_with_groups`), and `tests/groups.test.ts` checks the TypeScript against its vectors. A study without `grouped` orders exactly as before.

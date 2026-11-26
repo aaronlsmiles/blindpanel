@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0 (2026-11-26)
+
+- Grouped order: `parts.clips.grouped: true` with a `group` on every clip shows each group's clips back to back, for example several takes of one shot. The group labels are shuffled from `"<seed>:groups:<participant>"`, then each group's clips from `"<seed>:clips:<participant>:<group>"` (docs/order.md, "Groups"; `scripts/order_ref.py`'s `order_with_groups` is the reference, and `tests/groups.test.ts` checks its vectors). `withGroups` is exported. The server derives and checks a grouped order exactly as any other.
+- The schema refuses a clip without a `group` in a grouped study, a `group` in a study that is not grouped, and repeats in a grouped study.
+- A study without `grouped` compiles and orders exactly as in 0.3: its `study.json` has no `grouped` key and no `group` on any item, and the existing order vectors are unchanged. Grouping is design, not wording, so the instrument hash is unchanged.
+- `study.json` carries each clip's `group` (the page needs it to derive the order). `verify`'s banned-term scan of `study.json` covers the labels, and a new check, "grouped orders keep each group's clips together", runs for grouped studies.
+- Regenerated `schema/study.schema.json`. `delivery.ui` reads `blindpanel@0.4.0`.
+
 ## 0.3.1 (2026-11-09)
 
 - `mountSession(..., { intro })`: a host that reveals nothing replaces the intro's "Model names stay hidden until you finish." with its own sentence, or with `false` shows only the count of stills and clips; without the option the intro is unchanged. `delivery.ui` reads `blindpanel@0.3.1`.

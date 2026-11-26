@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Reference implementation of blindpanel's visitor-order scheme (docs/order.md).
 
-Standard library only. Prints the test vectors that tests/order.test.ts checks
-the TypeScript implementation against:
+Standard library only. Prints the test vectors that tests/order.test.ts (and repeats.test.ts,
+groups.test.ts) check the TypeScript implementation against:
 
     python3 scripts/order_ref.py > tests/fixtures/order-vectors.json
 """
@@ -68,6 +68,22 @@ def order_with_repeats(originals, key, repeats, min_gap, max_attempts=10_000):
     raise RuntimeError(f"no order puts every repeat at least {min_gap} places after its original")
 
 
+def order_with_groups(items, seed, participant):
+    """docs/order.md, "Groups": `items` is [{"code", "group"}] in study order. Shuffle the distinct group labels, in
+    first-appearance order, from f"{seed}:groups:{participant}"; then shuffle each group's codes, in study order, from
+    f"{seed}:clips:{participant}:{group}"; and concatenate the groups in the shuffled label order."""
+    labels = []
+    for i in items:
+        if "group" not in i:
+            raise ValueError(f"clip {i['code']} has no group")
+        if i["group"] not in labels:
+            labels.append(i["group"])
+    out = []
+    for g in shuffle(labels, f"{seed}:groups:{participant}"):
+        out += shuffle([i["code"] for i in items if i["group"] == g], f"{seed}:clips:{participant}:{g}")
+    return out
+
+
 def main():
     items = [f"x{i}" for i in range(10)]
     vectors = []
@@ -84,8 +100,15 @@ def main():
                       for p in ("a", "b", "c", "d")]
     repeat_vectors.append({"key": "demo:clips:d", "originals": originals, "repeats": reps, "min_gap": 4,
                            "order": order_with_repeats(originals, "demo:clips:d", reps, 4)})
+    # interleaved in study order, so the labels' first-appearance order is not their sorted order
+    grouped = [{"code": f"x{i}", "group": g} for i, g in enumerate(["g3", "g2", "g3", "g5", "g2", "g4", "g3", "g5", "g2", "g6"])]
+    single = [{"code": f"y{i}", "group": "g2"} for i in range(5)]
+    group_vectors = [{"seed": seed, "participant": p, "items": its, "order": order_with_groups(its, seed, p)}
+                     for its in (grouped, single)
+                     for seed in ("demo", "groups-demo-1")
+                     for p in ("00000000-0000-4000-8000-000000000000", "a")]
     print(json.dumps({"next": {"key": "demo:clips:a", "values": [rng.next() for _ in range(10)]},
-                      "vectors": vectors, "repeats": repeat_vectors}, indent=1))
+                      "vectors": vectors, "repeats": repeat_vectors, "groups": group_vectors}, indent=1))
 
 
 if __name__ == "__main__":

@@ -53,6 +53,7 @@ const score = (v: unknown, max: number) => (Number.isInteger(v) && (v as number)
 
 export async function compile(c: StudyConfig, io: CompileIO): Promise<Compiled> {
   const rep = c.parts.clips.repeats;
+  const grouped = c.parts.clips.grouped === true;
   const clipCode = await assignCodes(c.blinding.seed, "clip", [
     ...c.items.clips.map((x) => x.id),
     ...(rep?.items.map((r) => repeatId(r.of)) ?? []),
@@ -99,6 +100,7 @@ export async function compile(c: StudyConfig, io: CompileIO): Promise<Compiled> 
           code: clipCode[x.id],
           video: place(clipCode[x.id], x.file, ".mp4", x.sha256),
           reference: panelCode[x.reference],
+          ...(grouped ? { group: x.group! } : {}),
         }));
         if (!rep) return originals;
         const byCode = new Map(originals.map((i) => [i.code, i]));
@@ -108,6 +110,7 @@ export async function compile(c: StudyConfig, io: CompileIO): Promise<Compiled> 
           return { code: clipCode[repeatId(r.of)], video: o.video, reference: o.reference };
         })];
       })(),
+      ...(grouped ? { grouped: true as const } : {}),
       ...(rep
         ? {
             repeats: {

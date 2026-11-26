@@ -6,7 +6,7 @@ Blinded human rating of generated video, as a kit. You write one `study.yaml`, a
 - an export that analysis scripts can read
 - the agreement maths that shows a rater where they land against a reference panel and against automatic metrics
 
-MIT licence. Version 0.3.1. Live demo: [stilldrawn.studionephele.com/rate](https://stilldrawn.studionephele.com/rate). [Film](https://media.studionephele.com/films/v1/blindpanel/16x9.mp4). There you rate clips from the [StillDrawn](https://doi.org/10.5281/zenodo.23072784) benchmark and see how your answers compare with its six raters'.
+MIT licence. Version 0.4.0. Live demo: [stilldrawn.studionephele.com/rate](https://stilldrawn.studionephele.com/rate). [Film](https://media.studionephele.com/films/v1/blindpanel/16x9.mp4). There you rate clips from the [StillDrawn](https://doi.org/10.5281/zenodo.23072784) benchmark and see how your answers compare with its six raters'.
 
 ```bash
 git clone <this repo> blindpanel && cd blindpanel
@@ -68,7 +68,7 @@ If public visitors can see how much six careful raters disagree, they may read a
 4. **Run.** `blindpanel dev` serves the page and the API locally. For production, mount the page with `blindpanel/ui` and run `blindpanel/server`'s handlers on any platform with `Request`/`Response`. [docs/deploy.md](docs/deploy.md) covers Vercel and Supabase.
 5. **Analyse.** `blindpanel export` writes one `ratings-V0001.json` per visitor in the reference panel's own shape, plus a tidy CSV. `blindpanel report` prints the crowd's agreement with the panel and the metrics.
 
-The visitor's order is a published scheme (SHA-256 seeding xoshiro128**, then Fisher–Yates), so anyone can recompute it from the session id. The server rejects a submission whose order differs: [docs/order.md](docs/order.md).
+The visitor's order is a published scheme (SHA-256 seeding xoshiro128**, then Fisher–Yates), so anyone can recompute it from the session id. The server rejects a submission whose order differs: [docs/order.md](docs/order.md). A study can also keep groups of clips together, such as the takes of one shot, with the groups and the clips in each still in a seeded order (`parts.clips.grouped`).
 
 ## Choice scales
 

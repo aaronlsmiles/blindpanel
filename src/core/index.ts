@@ -5,6 +5,7 @@ export { opaqueCode, assignCodes } from "./codes.js";
 export {
   participantOrder,
   withRepeats,
+  withGroups,
   orderKey,
   originalClipCodes,
   repeatPlacementChance,

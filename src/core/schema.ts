@@ -40,6 +40,8 @@ const Clip = z.strictObject({
   label: z.string().min(1).max(120),
   meta: z.record(z.string(), z.union([z.string(), z.number()])).prefault({}),
   link: z.url().optional(),
+  /** with parts.clips.grouped, the clips of one group are shown back to back. Served in study.json: name no model */
+  group: Id.optional(),
 });
 
 const Question = z.strictObject({
@@ -104,6 +106,8 @@ export const StudyConfig = z
             autoplay: z.enum(["unless_reduced_motion", "never"]).prefault("unless_reduced_motion"),
           })
           .prefault({}),
+        /** show each group's clips back to back, groups and clips in a seeded order (0.4) */
+        grouped: z.boolean().optional(),
         /** attention repeats: clips shown a second time at fixed positions (0.3) */
         repeats: z
           .strictObject({
@@ -181,6 +185,14 @@ export const StudyConfig = z
       if (!panels.includes(x.reference)) err(["items", "clips", i, "reference"], `no panel named ${x.reference}`);
     });
     const rep = c.parts.clips.repeats;
+    const grouped = c.parts.clips.grouped === true;
+    c.items.clips.forEach((x, i) => {
+      if (grouped && x.group === undefined) err(["items", "clips", i, "group"], "a grouped study needs a group on every clip");
+      if (!grouped && x.group !== undefined)
+        err(["items", "clips", i, "group"], "a group has no effect unless parts.clips.grouped is true");
+    });
+    // one placement rule at a time: a repeat's position and a group's run could not both be honoured
+    if (grouped && rep) err(["parts", "clips", "repeats"], "a grouped study takes no repeats");
     if (!rep && c.parts.clips.session_size > c.items.clips.length)
       err(["parts", "clips", "session_size"], "session_size is larger than the number of clips");
     if (rep) {

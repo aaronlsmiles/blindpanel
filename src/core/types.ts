@@ -57,9 +57,12 @@ export interface ClipsPart {
   session_size: number;
   extend: boolean;
   video: { loop: boolean; muted: true; autoplay: "unless_reduced_motion" | "never" };
-  items: { code: string; video: string; reference: string }[];
+  /** `group` only in a grouped study (0.4); it is served, so it must name nothing the reveal hides */
+  items: { code: string; video: string; reference: string; group?: string }[];
   /** attention repeats (0.3): each alias is also an item, showing its original's clip beside its original's still */
   repeats?: Repeats;
+  /** grouped order (0.4): each group's clips back to back (docs/order.md, "Groups"); absent when off */
+  grouped?: true;
 }
 
 export interface Repeats {
