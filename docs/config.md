@@ -115,7 +115,7 @@ items:
     - { id: take-3, reference: shot-b, file: take-3.mp4, label: Model A, group: shot-b }
 ```
 
-With `grouped: true`, every clip needs a `group` (letters, digits, `.`, `_` or `-`), and the visitor sees the clips of one group one after another. The order of the groups, and of the clips inside each, is seeded per visitor ([order.md](order.md), "Groups"). A `group` without `grouped: true` is refused, and so are repeats in a grouped study. Labels ship in `study.json`, so a label must not name a model; `verify`'s banned-term scan covers them. Grouping does not change the wording hash.
+With `grouped: true`, every clip needs a `group` (letters, digits, `.`, `_` or `-`), and the visitor sees the clips of one group one after another. The order of the groups, and of the clips inside each, is seeded per visitor ([order.md](order.md), "Groups"). A `group` without `grouped: true` is refused, and so are repeats in a grouped study. Group labels ship in `study.json`, so a group label must not name a model; `verify`'s banned-term scan covers them. Grouping does not change the wording hash.
 
 ## Items
 
