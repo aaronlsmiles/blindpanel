@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.0 (2026-11-30)
 
 - `parts.clips.extend_size`: with `extend: true`, the rest of the order is served in blocks of this many clips (the last may be shorter), each with its own end screen offering "See where you land" (submits the finished blocks) or "Rate N more". Without it, the rest is one block, as before. The end-screen line about the panel now reads "The reference panel rated all N. You can rate more first if you like." (docs/order.md, "Sessions and blocks").
 - "Where you land" with one reference rater: `landing()` returns ρ against that rater directly (`single_reference: true`, no leave-one-out rater rhos, no panel α), and the results page calls them "the reference rater", with no rater table, panel α or "each rater against the others". Multi-rater panels are unchanged.
