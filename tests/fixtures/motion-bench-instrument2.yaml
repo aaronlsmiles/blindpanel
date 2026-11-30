@@ -1,0 +1,65 @@
+# The wording of a locked choice-and-ordinal bench study (instrument 2); its text hash is pinned in tests/motion-bench-pin.test.ts.
+blindpanel: 1
+id: bench-fixture
+title: Bench fixture
+instrument: "2"
+media:
+  base: ./media/
+  origins: []
+blinding:
+  seed: bench-fixture-1
+  banned_terms_file: banned-terms.txt
+scales:
+  keep:
+    kind: choice
+    labels: [Keep, Reject]
+  hold:
+    labels:
+      - It becomes something else (photoreal, 3D, painted, a new character)
+      - The register holds, but the identity or the linework breaks badly
+      - Recognisably the drawing, with visible drift
+      - Holds, with small drift only a close look finds
+      - Indistinguishable from the drawing in every frame
+  last:
+    labels:
+      - Still, or a flicker
+      - A short burst, then it settles
+      - Moves for about half the clip
+      - Moves for most of it
+      - Purposeful motion to the last frame
+questions:
+  - id: keep
+    short: Keep this shot
+    part: clips
+    text: Keep this shot?
+    notes:
+      - I would use this shot, perhaps trimmed, in an animatic or a finished sequence for this kind of shot.
+      - A shot that holds but barely moves is a Reject for S2, S4, S7 and S8, and can be a Keep for S1. Judge against the shot's purpose.
+    scale: keep
+  - id: hold
+    short: The drawing holds
+    part: clips
+    text: Does the drawing hold?
+    direction: 1 = it becomes something else · 5 = indistinguishable from the drawing
+    scale: hold
+  - id: last
+    short: The motion lasts
+    part: clips
+    text: Does the motion last?
+    direction: 1 = still, or a flicker · 5 = purposeful motion to the last frame
+    scale: last
+parts:
+  clips:
+    intro:
+      - Each screen shows the **source drawing** (left) and a **clip** made from it (right, on loop). Three questions about each.
+    watch_note: Watch the whole clip before answering.
+    clip_seconds: 5
+    session_size: 1
+    extend: true
+items:
+  panels:
+    - { id: S1, file: S1.png, sha256: "0000000000000000000000000000000000000000000000000000000000000000" }
+  clips:
+    - { id: placeholder, reference: S1, file: placeholder.mp4, label: placeholder }
+modes:
+  public: { submit: true, tally: false, min_crowd_n: 1 }
