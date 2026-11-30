@@ -1,0 +1,85 @@
+# yaml-language-server: $schema=../../schema/study.schema.json
+# The 0.5 rating keys on one small study that runs offline: a practice round, a first block with one clip from each
+# group, a caption per group, the extension in blocks of two, and a reference panel of one rater.
+# Media are copies of examples/synthetic/media (CC0).
+blindpanel: 1
+id: rating-kit
+title: A practice and blocks test study
+instrument: "1"
+privacy: >-
+  No names, accounts, cookies, IP addresses or browser details are stored. Opting in sends a random session id, your
+  answers, their order and a rounded duration, and your answers may be published as open data.
+media:
+  base: ./media/
+  origins: []
+blinding:
+  seed: rating-kit-demo-1
+  banned_terms_file: banned-terms.txt
+scales:
+  look:
+    labels:
+      - "No: it does not look like a line drawing"
+      - Mostly not
+      - Half and half
+      - Mostly
+      - "Yes: a clean line drawing"
+  same:
+    labels:
+      - "No: it became a different picture"
+      - Mostly not
+      - Half and half
+      - "Mostly: small things change"
+      - "Yes: nothing was added, removed or replaced"
+questions:
+  - id: look
+    short: Still a line drawing
+    part: clips
+    text: Does this clip still look like a clean line drawing, all the way through?
+    direction: 5 = yes, completely · 1 = no, not at all
+    scale: look
+  - id: same
+    short: Same picture throughout
+    part: clips
+    text: Apart from the movement itself, is this the same picture throughout?
+    direction: 5 = yes, unchanged · 1 = no, it became a different picture
+    scale: same
+parts:
+  practice:
+    intro:
+      - Two **practice** clips first, to get used to the questions. Nothing you answer on them is saved or counted.
+  clips:
+    intro:
+      - Each screen shows a **still** (left) and a **one-second clip** made from it (right, on loop). Two questions about each.
+      - Your answers may be published as open data.
+    watch_note: Watch the whole clip before answering.
+    clip_seconds: 1
+    session_size: 2          # one clip from each of the two groups
+    extend: true
+    extend_size: 2
+    first_block:
+      stratify_by: group
+    captions:
+      box: A box on a plain ground.
+      grid: A grid of lines, **blurring** as it moves.
+items:
+  panels:
+    - { id: panel-box, ref: p01, file: panel-box.png }
+    - { id: panel-grid, ref: p02, file: panel-grid.png }
+  clips:
+    - { id: box-1, ref: c01, reference: panel-box, file: box-still.mp4, label: Engine Alpha, group: box }
+    - { id: box-2, ref: c02, reference: panel-box, file: box-drift.mp4, label: Engine Beta, group: box }
+    - { id: box-3, ref: c03, reference: panel-box, file: box-still.mp4, label: Engine Beta, group: box }
+    - { id: grid-1, ref: c04, reference: panel-grid, file: grid-blur.mp4, label: Engine Alpha, group: grid }
+    - { id: grid-2, ref: c05, reference: panel-grid, file: grid-blur.mp4, label: Engine Beta, group: grid }
+    - { id: grid-3, ref: c06, reference: panel-grid, file: grid-blur.mp4, label: Engine Alpha, group: grid }
+  practice:
+    - { id: warm-up-1, reference: panel-grid, file: practice.mp4, sha256: d8cc54a914430055f42299edd4eb1a1ae4524d7f50fada80e79c6ddf99dec3b0, group: grid }
+    - { id: warm-up-2, reference: panel-box, file: practice.mp4, sha256: d8cc54a914430055f42299edd4eb1a1ae4524d7f50fada80e79c6ddf99dec3b0, group: box }
+reference:
+  ratings: reference/
+  attribution: Synthetic test data, CC0.
+modes:
+  public:
+    submit: true
+    tally: true
+    min_crowd_n: 1
