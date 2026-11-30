@@ -245,6 +245,19 @@
             "grouped": {
               "type": "boolean"
             },
+            "first_block": {
+              "type": "object",
+              "properties": {
+                "stratify_by": {
+                  "type": "string",
+                  "const": "group"
+                }
+              },
+              "required": [
+                "stratify_by"
+              ],
+              "additionalProperties": false
+            },
             "repeats": {
               "type": "object",
               "properties": {

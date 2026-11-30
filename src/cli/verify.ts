@@ -54,6 +54,13 @@ export function groupsTogether(order: string[], groupOf: Map<string, string | un
   return new Set(runs).size === runs.length;
 }
 
+/** true when `block` holds exactly one clip of every group */
+export function coversEachGroupOnce(block: string[], groupOf: Map<string, string | undefined>): boolean {
+  const groups = new Set(groupOf.values());
+  const got = block.map((c) => groupOf.get(c));
+  return got.length === groups.size && new Set(got).size === groups.size;
+}
+
 const sha256 = (buf: Buffer | Uint8Array) => createHash("sha256").update(buf).digest("hex");
 const norm = (s: string) => s.replace(/\s+/g, " ").replace(/[“”]/g, '"').trim();
 
@@ -98,6 +105,7 @@ export async function verify(l: Loaded, o: VerifyOptions = {}): Promise<Check[]>
   let deterministic = true;
   let baselineFirst = true;
   let together = true;
+  let covered = true;
   const groupOf = new Map(s.parts.clips.items.map((i) => [i.code, i.group]));
   let undrawable: string | undefined;
   const firsts = new Set<string>();
@@ -117,6 +125,7 @@ export async function verify(l: Loaded, o: VerifyOptions = {}): Promise<Check[]>
     if (JSON.stringify(a) !== JSON.stringify(b)) deterministic = false;
     firsts.add(a.clips.join());
     if (s.parts.clips.grouped && !groupsTogether(a.clips, groupOf)) together = false;
+    if (s.parts.clips.first_block && !coversEachGroupOnce(a.blocks[0].clips, groupOf)) covered = false;
     if (s.parts.baseline) {
       const asked = new Set<string>();
       for (const blk of a.blocks) {
@@ -131,6 +140,7 @@ export async function verify(l: Loaded, o: VerifyOptions = {}): Promise<Check[]>
     check("orders differ across sessions", clipCodes.length < 3 || firsts.size > 1);
     if (s.parts.baseline) check("each clip's still is rated before the clip", baselineFirst);
     if (s.parts.clips.grouped) check("grouped orders keep each group's clips together", together);
+    if (s.parts.clips.first_block) check("every first block covers each group once", covered);
   }
 
   // 4. blinding: nothing that names a model before the reveal

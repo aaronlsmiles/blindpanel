@@ -101,7 +101,7 @@ export async function compile(c: StudyConfig, io: CompileIO): Promise<Compiled> 
           code: clipCode[x.id],
           video: place(clipCode[x.id], x.file, ".mp4", x.sha256),
           reference: panelCode[x.reference],
-          ...(grouped ? { group: x.group! } : {}),
+          ...(x.group !== undefined ? { group: x.group } : {}),
         }));
         if (!rep) return originals;
         const byCode = new Map(originals.map((i) => [i.code, i]));
@@ -112,6 +112,7 @@ export async function compile(c: StudyConfig, io: CompileIO): Promise<Compiled> 
         })];
       })(),
       ...(grouped ? { grouped: true as const } : {}),
+      ...(c.parts.clips.first_block ? { first_block: c.parts.clips.first_block } : {}),
       ...(rep
         ? {
             repeats: {

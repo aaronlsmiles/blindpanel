@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Reference implementation of blindpanel's visitor-order scheme (docs/order.md).
 
-Standard library only. Prints the test vectors that tests/order.test.ts (and repeats.test.ts,
+Standard library only. Prints the test vectors that tests/order.test.ts (and repeats.test.ts, first-block.test.ts,
 groups.test.ts) check the TypeScript implementation against:
 
     python3 scripts/order_ref.py > tests/fixtures/order-vectors.json
@@ -84,6 +84,23 @@ def order_with_groups(items, seed, participant):
     return out
 
 
+def order_with_first_block(items, seed, participant):
+    """docs/order.md, "Stratified first block": `items` is [{"code", "group"}] in study order. Shuffle the distinct
+    group labels, in first-appearance order, from f"{seed}:first:{participant}"; for each label in that order shuffle the
+    group's codes (study order) from f"{seed}:clips:{participant}:{group}" and take the first; then shuffle every other
+    code (study order) from f"{seed}:clips:{participant}" and append."""
+    labels = []
+    for i in items:
+        if "group" not in i:
+            raise ValueError(f"clip {i['code']} has no group")
+        if i["group"] not in labels:
+            labels.append(i["group"])
+    first = [shuffle([i["code"] for i in items if i["group"] == g], f"{seed}:clips:{participant}:{g}")[0]
+             for g in shuffle(labels, f"{seed}:first:{participant}")]
+    rest = [i["code"] for i in items if i["code"] not in first]
+    return first + shuffle(rest, f"{seed}:clips:{participant}")
+
+
 def main():
     items = [f"x{i}" for i in range(10)]
     vectors = []
@@ -107,8 +124,15 @@ def main():
                      for its in (grouped, single)
                      for seed in ("demo", "groups-demo-1")
                      for p in ("00000000-0000-4000-8000-000000000000", "a")]
+    # unequal groups, as in a study whose shots have 4, 4, 2 and 1 clips
+    stratified = [{"code": f"x{i}", "group": g} for i, g in enumerate(["g3", "g2", "g3", "g5", "g2", "g4", "g3", "g5", "g2", "g3", "g2", "g4", "g2"])]
+    first_block_vectors = [{"seed": seed, "participant": p, "items": its, "order": order_with_first_block(its, seed, p)}
+                           for its in (stratified, single)
+                           for seed in ("demo", "first-block-demo-1")
+                           for p in ("00000000-0000-4000-8000-000000000000", "a", "b", "c")]
     print(json.dumps({"next": {"key": "demo:clips:a", "values": [rng.next() for _ in range(10)]},
-                      "vectors": vectors, "repeats": repeat_vectors, "groups": group_vectors}, indent=1))
+                      "vectors": vectors, "repeats": repeat_vectors, "groups": group_vectors,
+                      "first_block": first_block_vectors}, indent=1))
 
 
 if __name__ == "__main__":

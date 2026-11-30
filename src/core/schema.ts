@@ -110,6 +110,8 @@ export const StudyConfig = z
           .prefault({}),
         /** show each group's clips back to back, groups and clips in a seeded order (0.4) */
         grouped: z.boolean().optional(),
+        /** the first block holds one seeded clip from each group (docs/order.md, "Stratified first block") */
+        first_block: z.strictObject({ stratify_by: z.literal("group") }).optional(),
         /** attention repeats: clips shown a second time at fixed positions (0.3) */
         repeats: z
           .strictObject({
@@ -190,11 +192,22 @@ export const StudyConfig = z
       err(["parts", "clips", "extend_size"], "extend_size needs extend: true");
     const rep = c.parts.clips.repeats;
     const grouped = c.parts.clips.grouped === true;
+    const first = c.parts.clips.first_block;
+    // a group is served in study.json only when the browser needs it
+    const groupUsed = grouped || !!first;
     c.items.clips.forEach((x, i) => {
       if (grouped && x.group === undefined) err(["items", "clips", i, "group"], "a grouped study needs a group on every clip");
-      if (!grouped && x.group !== undefined)
+      else if (first && x.group === undefined) err(["items", "clips", i, "group"], "first_block needs a group on every clip");
+      if (!groupUsed && x.group !== undefined)
         err(["items", "clips", i, "group"], "a group has no effect unless parts.clips.grouped is true");
     });
+    if (first) {
+      if (grouped) err(["parts", "clips", "first_block"], "first_block and grouped cannot be used together");
+      if (c.parts.clips.repeats) err(["parts", "clips", "first_block"], "first_block takes no repeats");
+      const labels = new Set(c.items.clips.map((x) => x.group).filter((g) => g !== undefined));
+      if (c.parts.clips.session_size !== labels.size)
+        err(["parts", "clips", "session_size"], `with first_block, session_size must be the number of groups (${labels.size})`);
+    }
     // one placement rule at a time: a repeat's position and a group's run could not both be honoured
     if (grouped && rep) err(["parts", "clips", "repeats"], "a grouped study takes no repeats");
     if (!rep && c.parts.clips.session_size > c.items.clips.length)

@@ -92,6 +92,27 @@ export async function withGroups(items: readonly { code: string; group: string }
   return out;
 }
 
+/**
+ * docs/order.md, "Stratified first block": the distinct group labels, in first-appearance order, shuffled from
+ * "<seed>:first:<participant>"; for each label in that order, one clip: the first of the group's codes (study order)
+ * shuffled from "<seed>:clips:<participant>:<group>"; then every other code (study order) shuffled from
+ * "<seed>:clips:<participant>". scripts/order_ref.py (`order_with_first_block`) is the reference.
+ */
+export async function withFirstBlock(items: readonly { code: string; group: string }[], seed: string, participant: string): Promise<string[]> {
+  const labels: string[] = [];
+  for (const i of items) {
+    if (typeof i.group !== "string") throw new Error(`clip ${i.code} has no group`);
+    if (!labels.includes(i.group)) labels.push(i.group);
+  }
+  const first: string[] = [];
+  for (const g of await shuffle(labels, orderKey(seed, "first", participant))) {
+    const codes = items.filter((i) => i.group === g).map((i) => i.code);
+    first.push((await shuffle(codes, `${orderKey(seed, "clips", participant)}:${g}`))[0]);
+  }
+  const rest = items.map((i) => i.code).filter((c) => !first.includes(c));
+  return [...first, ...(await shuffle(rest, orderKey(seed, "clips", participant)))];
+}
+
 export async function participantOrder(study: Study, participant: string): Promise<ParticipantOrder> {
   const part = study.parts.clips;
   // without repeats this is every code, so a 0.1/0.2 study's order is unchanged
@@ -99,6 +120,8 @@ export async function participantOrder(study: Study, participant: string): Promi
   const key = orderKey(study.seed, "clips", participant);
   const clips = part.grouped
     ? await withGroups(part.items.map((i) => ({ code: i.code, group: i.group! })), study.seed, participant)
+    : part.first_block
+      ? await withFirstBlock(part.items.map((i) => ({ code: i.code, group: i.group! })), study.seed, participant)
     : part.repeats
       ? await withRepeats(originals, key, part.repeats)
       : await shuffle(originals, key);
