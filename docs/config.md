@@ -81,6 +81,7 @@ parts:
     clip_seconds: 5          # used to flag implausibly fast sessions
     session_size: 8          # clips per session
     extend: true             # offer the rest after the session
+    extend_size: 9           # optional: the rest in blocks of 9 (see "Blocks and a stratified first block")
     video: { loop: true, autoplay: unless_reduced_motion }   # or never
 ```
 
@@ -116,6 +117,57 @@ items:
 ```
 
 With `grouped: true`, every clip needs a `group` (letters, digits, `.`, `_` or `-`), and the visitor sees the clips of one group one after another. The order of the groups, and of the clips inside each, is seeded per visitor ([order.md](order.md), "Groups"). A `group` without `grouped: true` is refused, and so are repeats in a grouped study. Group labels ship in `study.json`, so a group label must not name a model; `verify`'s banned-term scan covers them. Grouping does not change the wording hash.
+
+### Blocks and a stratified first block
+
+```yaml
+parts:
+  clips:
+    session_size: 9          # with first_block: the number of distinct groups
+    extend: true
+    extend_size: 9           # the rest in blocks of 9, the last may be shorter
+    first_block: { stratify_by: group }
+    captions:
+      shot-a: One line for every clip of shot-a, shown on its screens.
+      shot-b: …
+items:
+  clips:
+    - { id: take-1, reference: shot-a, file: take-1.mp4, label: Model A, group: shot-a }
+```
+
+| Key | Needs | Refused when |
+|---|---|---|
+| `extend_size` (integer ≥ 1) | `extend: true` | `extend` is false, or the value is not a whole number from 1 |
+| `first_block` | a `group` on every clip | any clip lacks a `group`; with `repeats`; with `grouped`; `session_size` is not the number of distinct groups |
+| `captions` | every group used by a clip or practice item has a caption | a group has no caption; a caption names a group no clip or practice item uses |
+
+Without `extend_size`, extending offers the rest of the order as one block, as before. With it, each block has its own end screen offering "See where you land" (which submits only the finished blocks) or "Rate N more" (N is the next block's size). The order and the blocks are in [order.md](order.md), "Sessions and blocks" and "Stratified first block".
+
+`group` is allowed on a clip without `grouped` when `first_block` or `captions` uses it; otherwise it is still refused, because nothing would read it. Group labels, captions and practice clips are served in `study.json`, so none may name a model ([blinding.md](blinding.md)).
+
+A caption is one line of wording, shown on each clip screen (and practice screen) of its group, below the watch note, with `**bold**` as elsewhere. It is inside the instrument lock, hashed as a map: changing a caption fails `blindpanel verify` until `instrument` is bumped and `blindpanel lock` is run. A study without captions hashes as before.
+
+### Practice
+
+```yaml
+parts:
+  practice:
+    intro: ["A **practice** round first. Nothing you answer is saved."]
+items:
+  practice:
+    - { id: warm-up-1, reference: shot-a, file: warm-up-1.mp4, sha256: …, group: shot-a }
+```
+
+Practice clips are a part of their own. They are shown after the study intro and before the first scored block, in study order, each screen marked "Practice", with the clip questions (and the group's caption, if it has one). `reference` names a panel in `items.panels`; `sha256` is required; `group` is only for choosing a caption. A practice `id` may not equal a clip or panel id, and `items.practice` and `parts.practice` go together.
+
+- A practice item has its own opaque code (an `x` and five characters, a namespace clip codes never use), and its media are copied as `media/<code>.<ext>` like a clip's. It is listed in `study.json` under `parts.practice`, never in `parts.clips.items`, so no participant order contains it and the server refuses a payload that names one.
+- Practice answers are kept in memory only: not in `localStorage`, not in `getState()`, not in the `complete` event or the submission, not in an export or `reveal.json`. Practice time is left out of `duration_s`.
+- A reload partway through practice starts practice again. Once practice is done, the saved progress carries a `practice_done` flag and a reload resumes at the clips. A study without practice saves exactly what it did before.
+- The lock covers `parts.practice.intro`, and each practice item's `sha256` and `group`, only when practice is present.
+
+### An open-data sentence
+
+There is no key for it. Put the sentence in `parts.clips.intro`, which is shown on the first screen, before any rated clip (practice included) and is inside the lock, and repeat it in `privacy`, which is shown with the intro and beside the opt-in button where the answers are sent.
 
 ## Items
 

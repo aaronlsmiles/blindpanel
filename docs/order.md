@@ -11,7 +11,15 @@ Every participant sees the clips, and the baseline panels, in an order derived f
 
 ## Sessions and blocks
 
-`parts.clips.session_size` clips make a session. When `extend: true`, a visitor who finishes can carry on to the remaining clips in a second block. Before each block, the visitor rates the reference panels of that block's clips that they have not rated yet, in the participant's seeded baseline order. So the baseline always comes before the clips it anchors.
+`parts.clips.session_size` clips make a session. When `extend: true`, a visitor who finishes can carry on to the remaining clips. Before each block, the visitor rates the reference panels of that block's clips that they have not rated yet, in the participant's seeded baseline order. So the baseline always comes before the clips it anchors.
+
+The block rule, on the participant's order (however it was drawn):
+
+1. The first block is the first `session_size` codes.
+2. With `extend: true` and no `extend_size`, the rest of the order is one second block.
+3. With `extend_size: k`, the rest is cut into blocks of `k` codes in order; the last may be shorter. The extension is served from the same seeded order, with no further stratification.
+
+Each block ends in its own end screen, which offers the results ("See where you land", submitting only the finished blocks) and, while clips remain, the next block. The server derives the same blocks from the session id and accepts an `order.clips` equal to the first `k` blocks laid end to end, for any `k`; it refuses a submission that stops inside a block.
 
 ## Recorded orders are data
 
@@ -42,3 +50,18 @@ A study may keep clips that belong together back to back, such as several takes 
 The browser needs the labels to derive the order, so `study.json` carries each clip's `group`. A label must therefore name nothing the reveal hides: `verify` scans `study.json` for banned terms, labels included, and checks that every drawn order keeps each group together. Grouping is design, not wording, so the instrument hash is unchanged.
 
 `scripts/order_ref.py` implements this too (`order_with_groups`), and `tests/groups.test.ts` checks the TypeScript against its vectors. A study without `grouped` orders exactly as before.
+
+## Stratified first block
+
+A study may fix what the first block contains: one clip from each group (`parts.clips.first_block: { stratify_by: group }`, a `group` on every clip, and `session_size` equal to the number of distinct groups). The rest of the clips follow in a seeded order, as the extension.
+
+1. List the distinct group labels in the order they first appear among the clips in `study.yaml`.
+2. Shuffle the labels from `key = "<seed>:first:<participant>"`.
+3. For each label in that order, shuffle that group's clip codes (in `study.yaml` order) from `key = "<seed>:clips:<participant>:<group>"` and take the first. These codes, in that order, are the first block.
+4. Shuffle every other clip code (in `study.yaml` order) from `key = "<seed>:clips:<participant>"` and append them.
+
+The first block is the first `session_size` codes, and the extension follows the block rule above. Within a group, every clip is equally likely to be the one that is drawn, whatever the group's size: a group of 12 clips and a group of 6 each contribute exactly one clip, so a clip of the larger group has half the chance of a clip of the smaller one. The first block is therefore balanced across groups, not across clips.
+
+`first_block` is refused together with `repeats`, with `grouped`, and when `session_size` is not the number of distinct groups. As with Groups, the browser derives the order, so `study.json` carries each clip's `group`: a label must name nothing the reveal hides, and `verify` scans for it. `verify` also checks that every drawn first block covers each group exactly once.
+
+`scripts/order_ref.py` implements this too (`order_with_first_block`), and `tests/first-block.test.ts` checks the TypeScript against its vectors and, over thousands of seeds, the coverage and the uniformity within each group. A study without `first_block` orders exactly as before.

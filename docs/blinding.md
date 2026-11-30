@@ -9,6 +9,8 @@ Until the visitor presses "See where you land":
 - **Response headers.** `verify --media` fetches each remote file and fails if a header names a model (custom object metadata, for example).
 - **Shipped code.** `verify --dist` scans every built file (except `reveal.json`) and every file name for banned terms, secrets and outside URLs.
 
+Served in `study.json`, so they must name no model: each clip's `group` label (when a study uses `grouped`, `first_block` or `captions`), the captions (`parts.clips.captions`) and the practice clips (`parts.practice`: their codes, media URLs, intro wording, panel and group). `verify` scans all of `study.json` for banned terms, and the practice media URLs with the others. Practice clips are visible to anyone who reads `study.json`, by design: they are not scored, are never in a participant's order and appear in no submission or `reveal.json`.
+
 ## Not covered
 
 - **`reveal.json` itself.** It is a static file next to the page. The page never requests it before completion, but anyone who types its URL can read the labels. Blinding protects the honest path through the page. It does not hold a secret: the page has nothing to authenticate a visitor with.
