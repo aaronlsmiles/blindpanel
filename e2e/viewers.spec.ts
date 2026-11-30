@@ -32,7 +32,7 @@ test.describe("each viewer mounts", () => {
     await expect(k2.locator("[data-bp-readout]")).toHaveText("frame 0 / 121 · 0.00 s");
     for (const id of CLIPS) await expect(page.locator(`#${id} .bpv-controls`)).toHaveCount(1);
     await expect(page.locator("#pair video")).toHaveCount(2);
-    await expect(page.locator("#pair .bpv-controls [data-act=restart]")).toHaveText("Play both from the start");
+    await expect(page.locator("#pair .bpv-controls [data-act=restart]")).toHaveAttribute("aria-label", "Play both from the start");
 
     // nothing is downloaded, and nothing plays, until someone asks
     expect(mp4).toEqual([]);
@@ -52,9 +52,9 @@ test.describe("each viewer mounts", () => {
     await expect(ssr.locator("video")).not.toHaveAttribute("controls", /.*/);
     await expect(ssr.locator("#ssr-caption")).toHaveText("This caption was written into the page.");
     await expect(ssr.locator("[data-bp-readout]")).toHaveText("frame 0 / 96 · 0.00 s");
-    // the controls and the credit come before the author's caption
+    // the controls follow the video; the credit comes before the author's caption
     const order = await ssr.evaluate((el) => [...el.querySelector("figure")!.children].map((c) => c.className || c.tagName.toLowerCase()));
-    expect(order.slice(-3)).toEqual(["bpv-controls", "bpv-credit", "figcaption"].map((x) => (x === "figcaption" ? "figcaption" : x)));
+    expect(order).toEqual(["video", "bpv-controls", "img", "bpv-credit", "figcaption"]);
   });
 
   test("the reserved space does not change when the clip loads", async ({ page }) => {
@@ -67,6 +67,72 @@ test.describe("each viewer mounts", () => {
     expect(await readFrame(page, "#k2")).toBe(1);
     const after = (await clip.boundingBox())!.height;
     expect(Math.abs(after - before)).toBeLessThanOrEqual(1);
+  });
+});
+
+test.describe("layout", () => {
+  /** The rows the matching elements sit in: their vertical centres, merged when closer than 10 px. */
+  const rows = (page: Page, sel: string) =>
+    page.locator(sel).evaluateAll((els) => {
+      const c = els.map((e) => { const r = e.getBoundingClientRect(); return r.top + r.height / 2; }).sort((a, b) => a - b);
+      return c.reduce<number[]>((out, y) => (out.length && y - out[out.length - 1] < 10 ? out : [...out, y]), []);
+    });
+
+  test("the toolbar is one compact row on a wide screen, and at most two rows on a phone, with the clip above its panels", async ({ page }) => {
+    await page.goto(BASE);
+    await ready(page);
+    const wide = page.viewportSize()!.width >= 1000;
+    for (const id of ["k2", "pair"]) {
+      if (wide) expect(await rows(page, `#${id} .bpv-controls > *, #${id} .bpv-controls button`), `${id}: toolbar rows`).toHaveLength(1);
+      else expect((await rows(page, `#${id} .bpv-controls button`)).length, `${id}: button rows`).toBeLessThanOrEqual(2);
+    }
+    const clipTop = (await page.locator("#k2 video").boundingBox())!.y;
+    const panelTop = (await page.locator("#k2 img").first().boundingBox())!.y;
+    const panelLeft = (await page.locator("#k2 img").first().boundingBox())!.x;
+    const clipLeft = (await page.locator("#k2 video").boundingBox())!.x;
+    if (wide) expect(panelLeft).toBeLessThan(clipLeft);
+    else expect(clipTop).toBeLessThan(panelTop);
+  });
+
+  test("the controls sit directly under the clip, never beside the media, and fit on screen with it on a phone", async ({ page }) => {
+    await page.goto(BASE);
+    await ready(page);
+    for (const id of ["k2", "ssr", "pair"]) {
+      const bar = (await page.locator(`#${id} .bpv-controls`).boundingBox())!;
+      for (const v of await page.locator(`#${id} video`).all()) {
+        const vb = (await v.boundingBox())!;
+        expect(bar.y, `${id}: controls under the clip`).toBeGreaterThanOrEqual(vb.y + vb.height - 1);
+        expect(bar.y - (vb.y + vb.height), `${id}: controls directly under the clip`).toBeLessThanOrEqual(48);
+      }
+      for (const i of await page.locator(`#${id} img`).all()) {
+        const ib = (await i.boundingBox())!;
+        const clear = ib.x + ib.width <= bar.x + 1 || ib.y + ib.height <= bar.y + 1 || ib.y >= bar.y + bar.height - 1;
+        expect(clear, `${id}: no media level with the controls on their right`).toBe(true);
+      }
+    }
+    if (page.viewportSize()!.width < 600) {
+      await page.locator("#k2 video").evaluate((v) => v.scrollIntoView({ block: "start" }));
+      const bar = (await page.locator("#k2 .bpv-controls").boundingBox())!;
+      expect(bar.y + bar.height).toBeLessThanOrEqual(page.viewportSize()!.height);
+    }
+  });
+
+  test("buttons are 44 px tall on touch and 32 to 36 px with a mouse; the readout drops under the buttons in a narrow element", async ({ page }) => {
+    await page.goto(BASE);
+    await ready(page, ["k2"]);
+    const h = await page.locator("#k2 .bpv-controls button").evaluateAll((bs) => bs.map((b) => b.getBoundingClientRect().height));
+    const touch = await page.evaluate(() => matchMedia("(pointer: coarse)").matches);
+    for (const x of h) {
+      if (touch) expect(x).toBeGreaterThanOrEqual(44);
+      else {
+        expect(x).toBeGreaterThanOrEqual(32);
+        expect(x).toBeLessThanOrEqual(36);
+      }
+    }
+    const readout = (await page.locator("#k2 .bpv-readout").boundingBox())!;
+    const lastButton = (await page.locator("#k2 .bpv-controls button").last().boundingBox())!;
+    if ((await page.locator("#k2").boundingBox())!.width < 420) expect(readout.y).toBeGreaterThanOrEqual(lastButton.y + lastButton.height - 1);
+    else expect(Math.abs(readout.y + readout.height / 2 - (lastButton.y + lastButton.height / 2))).toBeLessThan(lastButton.height);
   });
 });
 

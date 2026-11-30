@@ -77,41 +77,113 @@
     margin: 0;
     min-width: 0;
   }
+  /* the element is the container, so the layout answers to its own width, not the window's */
+  bp-clip-compare {
+    container-type: inline-size;
+  }
+  /* wide: the panels on the left, the clip(s) on the right with the toolbar under them.
+     Narrow: the clip(s), their toolbar, then the panels in a row, so a phone shows clip and controls together */
   .bpv-media {
     display: grid;
     gap: var(--bpv-gap);
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "clips" "controls";
     align-items: start;
   }
-  .bpv-panel {
+  .bpv-media:has(.bpv-panels) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    grid-template-areas: "panels clips" "panels controls";
+    grid-template-rows: auto 1fr;
+  }
+  .bpv-panels {
+    grid-area: panels;
     display: grid;
     gap: var(--bpv-gap);
   }
+  .bpv-clips {
+    grid-area: clips;
+    display: grid;
+    gap: var(--bpv-gap);
+    grid-template-columns: repeat(var(--bpv-n, 1), minmax(0, 1fr));
+  }
+  .bpv-media > .bpv-controls {
+    grid-area: controls;
+    margin: 0;
+  }
+  @container (max-width: 600px) {
+    .bpv-media:has(.bpv-panels) {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: "clips" "controls" "panels";
+      grid-template-rows: auto;
+    }
+    .bpv-panels {
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+    }
+  }
+  .bpv-label {
+    margin: 4px 0 0;
+    font-size: 0.75rem;
+    color: var(--bpv-muted);
+  }
 
+  /* one compact row; it sits under the media whatever grid or flex box the author's markup puts it in */
   .bpv-controls {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 8px;
     margin-block: var(--bpv-gap) 0;
+    grid-column: 1 / -1;
+    flex-basis: 100%;
+    width: 100%;
+  }
+  .bpv-credit {
+    grid-column: 1 / -1;
+  }
+  .bpv-step {
+    display: inline-flex;
+    gap: 4px;
   }
   .bpv-speeds {
     display: inline-flex;
-    gap: 4px;
   }
   .bpv-btn {
     font: inherit;
     font-size: 0.875rem;
-    min-height: 2.75rem;
-    min-width: 2.75rem;
-    padding: 0 0.75rem;
+    min-height: 2.125rem;
+    min-width: 2rem;
+    padding: 0 0.5rem;
     color: var(--bpv-ink);
     background: transparent;
     border: 1px solid var(--bpv-control);
     border-radius: var(--bpv-radius);
     cursor: pointer;
   }
+  @media (pointer: coarse) {
+    .bpv-btn {
+      min-height: 2.75rem;
+    }
+  }
+  .bpv-play {
+    width: 4rem; /* fixed, so Play and Pause do not shift the row */
+    padding-inline: 0;
+  }
+  .bpv-icon {
+    min-width: 2.25rem;
+    padding: 0;
+    font-size: 1.25rem;
+    line-height: 1;
+  }
+  .bpv-speeds .bpv-btn {
+    min-width: 2.5rem;
+    padding-inline: 0.25rem;
+  }
+  .bpv-speeds .bpv-btn + .bpv-btn {
+    margin-inline-start: -1px;
+  }
   .bpv-btn[aria-pressed="true"] {
+    position: relative;
     color: var(--bpv-paper);
     background: var(--bpv-ink);
     border-color: var(--bpv-ink);
@@ -126,6 +198,12 @@
     font-size: 0.875rem;
     color: var(--bpv-muted);
     font-variant-numeric: tabular-nums;
+  }
+  @container (max-width: 420px) {
+    .bpv-readout {
+      flex-basis: 100%;
+      margin-inline-start: 0;
+    }
   }
 
   .bpv-credit,

@@ -42,15 +42,18 @@ The page bundle imports no package: the take is checked by a small reader, not b
 | `src-b` | A second take, shown beside the first on the same clock. |
 | `fps`, `frames`, `fps-b`, `frames-b` | Only for markup written without a take: the clip's rate and frame count (the count is read from the video when omitted; the rate defaults to 24). |
 | `aspect` | A ratio such as `16 / 9`, reserved before the clip loads when no take or `width`/`height` gives one. |
+| `label`, `label-b` | Names for the clips' captions (default "Clip", or "Clip A" and "Clip B" for two). The panels are labelled "Source", or "Start" and "End". Only for the generated layout; in your own markup you write the labels. |
 | `autoplay` | Start (muted) once the element is on screen. Off by default, and never under `prefers-reduced-motion`. |
 
-Controls: Play / Pause, step one frame back or forward (the primary clip's frames, looping at the ends), speed 0.25×, 0.5×, 1×, and "Play from the start" ("Play both from the start" with two clips). The readout is `frame n / N · t s` with n counted from 0 and N the frame count, so frame 36 of a 24 fps clip is 1.50 s. With two clips it adds the second clip's frame.
+Controls, in one compact row: Play / Pause, ‹ › to step one frame (the primary clip's frames, looping at the ends), "↺ Start" (its accessible name is "Play from the start", or "Play both from the start" with two clips) and a speed group, 0.25, 0.5, 1×. Buttons are 44 px tall on touch and about 34 px with a mouse. The readout, on the right (under the buttons when the element is narrower than 420 px), is `frame n / N · t s` with n counted from 0 and N the frame count, so frame 36 of a 24 fps clip is 1.50 s. With two clips it adds the second clip's frame (`· B 29 / 30`).
+
+**Layout.** The element is a container, so the layout follows its own width. Wide: the source panels on the left, the clip(s) on the right with the toolbar directly under them. Narrower than 600 px: the clip(s), the toolbar, then the panels in a row, so a phone shows a clip and its controls together. Each figure has a small label. In your own markup the toolbar is inserted directly after the last `<video>`.
 
 **One clock, in time.** The clock is in seconds; each clip turns the shared time into its own frame from its own `fps` and `frames`, so clips of 120, 121 and 124 frames, or at 24 and 12 fps, stay together. The longer clip keeps the time and the other is slaved to it; a shorter clip holds its last frame. Seeks go to the middle of the frame, which is what makes a frame-accurate landing in browsers that round either way. Stepping and the scrubber work in the primary clip's frames.
 
 **Credits.** When a take has `credit`, `credit_note` or `original_url`, the element shows them above the caption (the link text is "original file"; only http(s) links are made clickable). Re-encoded clips should carry them.
 
-**Captions.** An author's caption child (a `<figcaption>` or any element with `data-bp-caption`) is kept and sits under the controls and credits. With none, the take's `caption` is shown if it has one. Take text is always inserted as text, never parsed as markup.
+**Captions.** An author's caption child (a `<figcaption>` or any element with `data-bp-caption`) is kept, with the credits just above it. With none, the take's `caption` is shown if it has one. Take text is always inserted as text, never parsed as markup.
 
 **Methods and properties** (for a host page that wants to drive it): `play()`, `pause()`, `toggle()`, `step(±n)`, `seekFrame(n)`, `seekTime(seconds)`, `playFromStart()`, `setRate(r)`, `frame` (the primary clip's current frame) and `info` (`{ fps, frames, duration, take }`).
 

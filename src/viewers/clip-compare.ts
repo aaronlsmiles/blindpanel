@@ -125,13 +125,21 @@ export class BpClipCompare extends ElementBase {
   #generate(ta: Take, tb: Take | null): HTMLVideoElement[] {
     const drawings = ta.drawing_url ? [ta.drawing_url].flat() : [];
     const media = h("div", { class: "bpv-media", "data-bp-generated": "" });
+    const panelLabels = drawings.length === 1 ? ["Source"] : drawings.length === 2 ? ["Start", "End"] : drawings.map((_, i) => `Panel ${i + 1}`);
     if (drawings.length)
       media.append(
-        h("figure", { class: "bpv-panel" }, ...drawings.map((src, i) =>
-          h("img", { src, alt: drawings.length > 1 ? `Source panel ${i + 1} of ${drawings.length}` : "Source panel", loading: "lazy", decoding: "async" }))),
+        h("div", { class: "bpv-panels" }, ...drawings.map((src, i) =>
+          h("figure", { class: "bpv-panel" },
+            h("img", { src, alt: drawings.length > 1 ? `Source panel ${i + 1} of ${drawings.length}` : "Source panel", loading: "lazy", decoding: "async" }),
+            h("figcaption", { class: "bpv-label" }, panelLabels[i])))),
       );
-    const videos = [ta, tb].flatMap((t) => (t ? [h("video", { src: t.clip_url, width: t.width, height: t.height })] : []));
-    for (const v of videos) media.append(h("figure", { class: "bpv-clip" }, v));
+    const takes = [ta, tb].filter((t): t is Take => !!t);
+    const videos = takes.map((t) => h("video", { src: t.clip_url, width: t.width, height: t.height }));
+    const clipLabels = [this.getAttribute("label") ?? (takes.length > 1 ? "Clip A" : "Clip"), this.getAttribute("label-b") ?? "Clip B"];
+    media.append(
+      h("div", { class: "bpv-clips", style: `--bpv-n: ${videos.length}` }, ...videos.map((v, i) =>
+        h("figure", { class: "bpv-clip" }, v, h("figcaption", { class: "bpv-label" }, clipLabels[i])))),
+    );
     this.prepend(media);
     return videos;
   }
@@ -150,16 +158,17 @@ export class BpClipCompare extends ElementBase {
 
   #addControls(takes: (Take | null)[]) {
     const two = this.#clips.length > 1;
-    const play = h("button", { type: "button", class: "bpv-btn", "data-act": "play", onclick: () => this.toggle() }, "Play");
+    const play = h("button", { type: "button", class: "bpv-btn bpv-play", "data-act": "play", onclick: () => this.toggle() }, "Play");
     const readout = h("span", { class: "bpv-readout", "data-bp-readout": "" });
     const speeds = SPEEDS.map((r) =>
-      h("button", { type: "button", class: "bpv-btn", "aria-pressed": String(r === 1), "data-rate": r, onclick: () => this.setRate(r) }, `${r}×`));
+      h("button", { type: "button", class: "bpv-btn", "aria-label": `${r}×`, "aria-pressed": String(r === 1), "data-rate": r, onclick: () => this.setRate(r) }, r === 1 ? "1×" : String(r)));
     const bar = h(
       "div", { class: "bpv-controls", role: "group", "aria-label": "Playback" },
       play,
-      h("button", { type: "button", class: "bpv-btn", "aria-label": "Previous frame", "data-act": "prev", onclick: () => this.step(-1) }, "‹ frame"),
-      h("button", { type: "button", class: "bpv-btn", "aria-label": "Next frame", "data-act": "next", onclick: () => this.step(1) }, "frame ›"),
-      h("button", { type: "button", class: "bpv-btn", "data-act": "restart", onclick: () => this.playFromStart() }, two ? "Play both from the start" : "Play from the start"),
+      h("span", { class: "bpv-step" },
+        h("button", { type: "button", class: "bpv-btn bpv-icon", "aria-label": "Previous frame", "data-act": "prev", onclick: () => this.step(-1) }, "‹"),
+        h("button", { type: "button", class: "bpv-btn bpv-icon", "aria-label": "Next frame", "data-act": "next", onclick: () => this.step(1) }, "›")),
+      h("button", { type: "button", class: "bpv-btn bpv-restart", "aria-label": two ? "Play both from the start" : "Play from the start", "data-act": "restart", onclick: () => this.playFromStart() }, "↺ Start"),
       h("span", { class: "bpv-speeds", role: "group", "aria-label": "Speed" }, ...speeds),
       readout,
     );
@@ -174,13 +183,20 @@ export class BpClipCompare extends ElementBase {
     });
     const credit = lines.length ? h("p", { class: "bpv-credit" }, ...lines) : null;
 
-    let caption = this.querySelector<HTMLElement>("[data-bp-caption], figcaption");
+    let caption = this.querySelector<HTMLElement>(":is([data-bp-caption], figcaption):not(.bpv-label)");
     if (!caption && takes[0]?.caption) {
       caption = h("p", { class: "bpv-caption", "data-bp-caption": "" }, takes[0].caption);
       this.append(caption);
     }
-    if (caption) caption.before(bar, ...(credit ? [credit] : []));
-    else this.append(bar, ...(credit ? [credit] : []));
+    // the toolbar goes directly under the clip(s): in the generated layout it is part of the media grid,
+    // in the author's markup it follows the last video
+    const media = this.querySelector(".bpv-media[data-bp-generated]");
+    if (media) media.append(bar);
+    else this.#clips[this.#clips.length - 1].video.after(bar);
+    if (credit) {
+      if (caption) caption.before(credit);
+      else (media ?? bar).after(credit);
+    }
     this.#ui = { play, readout, speeds };
   }
 
@@ -216,7 +232,7 @@ export class BpClipCompare extends ElementBase {
     const t = frameStart(frame, a.fps);
     if (this.#ui.readout) {
       const b = this.#clips[1];
-      const other = b ? ` · second clip frame ${frameForTime(t, b.fps, this.#framesOf(b))} / ${this.#framesOf(b)}` : "";
+      const other = b ? ` · B ${frameForTime(t, b.fps, this.#framesOf(b))} / ${this.#framesOf(b)}` : "";
       this.#ui.readout.textContent = `frame ${frame} / ${n} · ${t.toFixed(2)} s${other}`;
     }
     this.dispatchEvent(new CustomEvent("bp-timeupdate", { bubbles: true, detail: { t, frame } }));

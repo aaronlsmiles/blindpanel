@@ -35,11 +35,40 @@ describe("<bp-clip-compare> from a src alone", () => {
     const imgs = [...el.querySelectorAll("img")];
     expect(imgs.map((i) => i.alt)).toEqual(["Source panel 1 of 2", "Source panel 2 of 2"]);
     expect(imgs.every((i) => i.getAttribute("loading") === "lazy")).toBe(true);
+    expect([...el.querySelectorAll(".bpv-label")].map((l) => l.textContent)).toEqual(["Start", "End", "Clip"]);
+    expect(el.querySelector(".bpv-panels")!.querySelectorAll("img")).toHaveLength(2);
+    expect(el.querySelector(".bpv-clips")!.querySelectorAll("video")).toHaveLength(1);
     expect(el.querySelector(".bpv-credit")!.textContent).toBe("Made for tests · Nobody endorses this · original file");
     expect(el.querySelector(".bpv-credit a")!.getAttribute("href")).toBe("http://localhost:3000/takes/orig/t1.mp4");
     expect(el.querySelector("[data-bp-caption]")!.textContent).toBe("A caption from the take.");
     expect(el.querySelector("[data-bp-readout]")!.textContent).toBe("frame 0 / 121 · 0.00 s");
     expect(el.getAttribute("role")).toBe("group");
+  });
+
+  test("labels: one panel is Source, and the author's labels win", async () => {
+    const [el] = await mount('<bp-clip-compare src="/takes/a.json" label="Mine"></bp-clip-compare>', { "/takes/a.json": take({ drawing_url: "d/one.png" }) });
+    expect([...el.querySelectorAll(".bpv-label")].map((l) => l.textContent)).toEqual(["Source", "Mine"]);
+    const [two] = await mount('<bp-clip-compare src="/takes/a2.json" src-b="/takes/b.json" label="Kling" label-b="Grok"></bp-clip-compare>', {
+      "/takes/a2.json": take({ drawing_url: null }), "/takes/b.json": take({ take_id: "t2" }),
+    });
+    expect([...two.querySelectorAll(".bpv-label")].map((l) => l.textContent)).toEqual(["Kling", "Grok"]);
+  });
+
+  test("a label is not mistaken for the caption", async () => {
+    const [el] = await mount('<bp-clip-compare src="/takes/a.json"></bp-clip-compare>');
+    const cap = el.querySelector("[data-bp-caption]")!;
+    expect(cap.classList.contains("bpv-label")).toBe(false);
+    expect(cap.previousElementSibling!.classList.contains("bpv-credit")).toBe(true);
+  });
+
+  test("the toolbar: icon steps with names, a segmented speed, the readout last", async () => {
+    const [el] = await mount('<bp-clip-compare src="/takes/a.json"></bp-clip-compare>');
+    const bar = el.querySelector(".bpv-controls")!;
+    expect([...bar.children].map((c) => c.className.split(" ").pop())).toEqual(["bpv-play", "bpv-step", "bpv-restart", "bpv-speeds", "bpv-readout"]);
+    expect([...bar.querySelectorAll(".bpv-step button")].map((b) => [b.textContent, b.getAttribute("aria-label")])).toEqual([["‹", "Previous frame"], ["›", "Next frame"]]);
+    expect([...bar.querySelectorAll(".bpv-speeds button")].map((b) => b.textContent)).toEqual(["0.25", "0.5", "1×"]);
+    expect([...bar.querySelectorAll(".bpv-speeds button")].map((b) => b.getAttribute("aria-label"))).toEqual(["0.25×", "0.5×", "1×"]);
+    expect(bar.querySelector('[data-act="restart"]')!.getAttribute("aria-label")).toBe("Play from the start");
   });
 
   test("only web links become links, and the take's text is never parsed as markup", async () => {
@@ -85,12 +114,13 @@ describe("<bp-clip-compare> enhancing server-rendered children", () => {
     const cap = el.querySelector("figcaption")!;
     expect(cap.textContent).toBe("My own words.");
     expect(cap.previousElementSibling!.classList.contains("bpv-credit")).toBe(true);
-    expect(cap.previousElementSibling!.previousElementSibling!.classList.contains("bpv-controls")).toBe(true);
+    expect(v.nextElementSibling!.classList.contains("bpv-controls")).toBe(true); // directly under the clip
   });
 
   test("a data-bp-caption child counts as the caption", async () => {
     const [el] = await mount('<bp-clip-compare src="/takes/a.json"><video src="/c.mp4"></video><p data-bp-caption>Words.</p></bp-clip-compare>');
     expect(el.querySelector("[data-bp-caption]")!.previousElementSibling!.className).toBe("bpv-credit");
+    expect(el.querySelector("video")!.nextElementSibling!.className).toBe("bpv-controls");
     expect(el.querySelectorAll("[data-bp-caption]")).toHaveLength(1);
   });
 
@@ -205,8 +235,10 @@ describe("two clips on one clock", () => {
     el.seekFrame(60); // 2.5 s: the 12 fps clip's whole length
     expect(media.state(a).seeks.at(-1)).toBeCloseTo(timeFor(60, 24), 12);
     expect(media.state(b).seeks.at(-1)).toBeCloseTo(timeFor(29, 12), 12);
-    expect(el.querySelector("[data-bp-readout]")!.textContent).toBe("frame 60 / 121 · 2.50 s · second clip frame 29 / 30");
-    expect(el.querySelector(".bpv-controls [data-act=restart]")!.textContent).toBe("Play both from the start");
+    expect(el.querySelector("[data-bp-readout]")!.textContent).toBe("frame 60 / 121 · 2.50 s · B 29 / 30");
+    expect(el.querySelector(".bpv-controls [data-act=restart]")!.getAttribute("aria-label")).toBe("Play both from the start");
+    expect(el.querySelector(".bpv-controls [data-act=restart]")!.textContent).toBe("↺ Start");
+    expect([...el.querySelectorAll(".bpv-label")].map((l) => l.textContent)).toEqual(["Start", "End", "Clip A", "Clip B"]);
     el.seekFrame(12);
     expect(media.state(b).seeks.at(-1)).toBeCloseTo(timeFor(12, 24), 12); // the same instant, in the 12 fps clip's frame 6
   });
