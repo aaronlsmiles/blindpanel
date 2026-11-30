@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- `blindpanel dev --lan` (off by default), for rating a sitting on a phone on the same Wi-Fi. The server also listens on each of the computer's private IPv4 addresses (RFC 1918; never `0.0.0.0`). It prints each LAN URL with a warning that anyone on the network can open the page, and accepts submissions whose `Origin` is that address and port. Every other origin is still refused, including a DNS-rebinding site on the same port: the allowlist holds IP literals, not "Origin equals Host". It refuses to start without a private address, or with `--host` beside it. Without the flag, the addresses served, the origins accepted and the output are unchanged.
+- Fix: the page could not start outside a secure context. Browsers give `crypto.subtle` and `crypto.randomUUID` only to HTTPS and localhost pages, so on `http://<LAN address>` the session threw before its intro. `sha256` now falls back to a plain-JS SHA-256 (the same digest, so the same orders), and the session id to a v4 UUID from `getRandomValues`. Where both APIs exist, the page calls them as before.
+
 ## 0.4.0 (2026-11-26)
 
 - Grouped order: `parts.clips.grouped: true` with a `group` on every clip shows each group's clips back to back, for example several takes of one shot. The group labels are shuffled from `"<seed>:groups:<participant>"`, then each group's clips from `"<seed>:clips:<participant>:<group>"` (docs/order.md, "Groups"; `scripts/order_ref.py`'s `order_with_groups` is the reference, and `tests/groups.test.ts` checks its vectors). `withGroups` is exported. The server derives and checks a grouped order exactly as any other.

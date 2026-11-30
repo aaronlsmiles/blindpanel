@@ -54,3 +54,11 @@ Other things worth keeping.
 - **CSV quoting arrived with the option label.** Labels may hold commas ("Leaned in, slowly"); no other CSV cell could.
 
 **Spend:** £0.
+
+## 2026-11-30: rating your own sitting from a phone (`dev --lan`)
+
+- **The origin check was the smaller problem.** The dev server accepted answers from localhost origins only, so a phone's Send would be refused. Over `http://192.168.x.x` the page never got that far: browsers give `crypto.subtle` and `crypto.randomUUID` only to secure contexts, and Chromium and WebKit (phone emulation) both threw on the session's first line. A plain-JS SHA-256 and a UUID from `getRandomValues` stand in where those are missing; the order vectors pass through both paths.
+- **IP literals, not "Origin equals Host".** Matching Origin against the Host header would also accept a DNS-rebinding site, whose two headers agree with each other. The allowlist names each private address and port, so another site's Origin can never be on it.
+- **Private addresses only.** `--lan` listens on each RFC 1918 address beside localhost, not on `0.0.0.0`, so a VPN or a public interface stays closed. With no private address it refuses to start.
+
+**Spend:** £0.
