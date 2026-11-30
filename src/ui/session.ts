@@ -45,6 +45,7 @@ type Listener<K extends keyof Events> = (e: Events[K]) => void;
 type Step =
   | { kind: "intro" }
   | { kind: "panel"; code: string; n: number; of: number }
+  | { kind: "practice"; code: string; n: number; of: number }
   | { kind: "clip"; code: string; n: number; of: number }
   | { kind: "end"; block: number };
 
@@ -57,6 +58,8 @@ interface Saved {
   keyboardUsed: boolean;
   shortcuts: boolean;
   completed: boolean;
+  /** only a study with practice has it; practice answers are never stored, this flag is all that is */
+  practice_done?: boolean;
 }
 
 export interface SessionController {
@@ -120,6 +123,10 @@ export function mountSession(el: HTMLElement, study: Study, opts: SessionOptions
     return h("img", { srcset: set, sizes: set ? sizes : null, src: p.image, alt, decoding: "async" });
   };
   const clipItem = new Map(study.parts.clips.items.map((c) => [c.code, c]));
+  const practiceItems = study.parts.practice?.items ?? [];
+  const practiceItem = new Map(practiceItems.map((c) => [c.code, c]));
+  /** practice answers stay in this closure: nothing here is saved, exposed by getState or submitted */
+  const practiceAnswers: Record<string, Record<string, number>> = {};
 
   const root = h("div", { class: "bp", "data-bp": "session" });
   const screen = h("section", { class: "bp-screen" });
@@ -133,10 +140,15 @@ export function mountSession(el: HTMLElement, study: Study, opts: SessionOptions
     // a fresh text node after a frame, so repeated messages are read again
     setTimeout(() => (live.textContent = msg), 30);
   };
-  const persist = () => {
+  const inPractice = () => steps[state.step]?.kind === "practice";
+  /** adds the time since the last call to the session's duration, except while the visitor is in practice */
+  const settle = () => {
     const t = now();
-    state.seconds += Math.max(0, (t - tick) / 1000);
+    if (!inPractice()) state.seconds += Math.max(0, (t - tick) / 1000);
     tick = t;
+  };
+  const persist = () => {
+    settle();
     save(store, key, state);
   };
 
@@ -148,6 +160,7 @@ export function mountSession(el: HTMLElement, study: Study, opts: SessionOptions
     let p = 0;
     let c = 0;
     steps = [{ kind: "intro" }];
+    practiceItems.forEach((it, k) => steps.push({ kind: "practice", code: it.code, n: k + 1, of: practiceItems.length }));
     used.forEach((b, i) => {
       for (const code of b.baseline) steps.push({ kind: "panel", code, n: ++p, of: nPanels });
       for (const code of b.clips) steps.push({ kind: "clip", code, n: ++c, of: nClips });
@@ -155,17 +168,23 @@ export function mountSession(el: HTMLElement, study: Study, opts: SessionOptions
     });
   }
 
-  const answered = (part: "baseline" | "clips", code: string) => {
-    const a = state.answers[part][code] ?? {};
-    return qs(part).every((q) => Number.isInteger(a[q.id]));
+  type AnswerPart = "baseline" | "clips" | "practice";
+  const answersOf = (part: AnswerPart) => (part === "practice" ? practiceAnswers : state.answers[part]);
+  // practice is answered with the clip questions
+  const questionsOf = (part: AnswerPart) => qs(part === "practice" ? "clips" : part);
+  const answered = (part: AnswerPart, code: string) => {
+    const a = answersOf(part)[code] ?? {};
+    return questionsOf(part).every((q) => Number.isInteger(a[q.id]));
   };
   const stepComplete = (s: Step) =>
-    s.kind === "panel" ? answered("baseline", s.code) : s.kind === "clip" ? answered("clips", s.code) : true;
-  const canGoBack = (i: number) => i > 0 && steps[i - 1].kind !== "intro" && steps[i - 1].kind !== "end";
+    s.kind === "panel" || s.kind === "clip" || s.kind === "practice" ? answered(s.kind === "panel" ? "baseline" : s.kind === "clip" ? "clips" : "practice", s.code) : true;
+  // the scored part cannot be left backwards into practice: its answers are gone once it is done
+  const canGoBack = (i: number) =>
+    i > 0 && steps[i - 1].kind !== "intro" && steps[i - 1].kind !== "end" && !(steps[i - 1].kind === "practice" && steps[i].kind !== "practice");
 
-  function question(q: Question, part: "baseline" | "clips", code: string, num: number | null, onChange: () => void) {
+  function question(q: Question, part: AnswerPart, code: string, num: number | null, onChange: () => void) {
     const name = `bp-${code}-${q.id}`;
-    const current = state.answers[part][code]?.[q.id];
+    const current = answersOf(part)[code]?.[q.id];
     const choice = isChoice(scaleOf(q));
     const legendId = `${name}-legend`;
     const fs = h(
@@ -182,7 +201,7 @@ export function mountSession(el: HTMLElement, study: Study, opts: SessionOptions
       const hint = choice ? valueKey(v) : String(v);
       const input = h("input", { type: "radio", name, value: v, class: "bp-radio", checked: current === v, "aria-label": hint ? `${hint}, ${plainText(label)}` : plainText(label) });
       input.addEventListener("change", () => {
-        (state.answers[part][code] ??= {})[q.id] = v;
+        (answersOf(part)[code] ??= {})[q.id] = v;
         onChange();
       });
       scale.append(
@@ -203,7 +222,7 @@ export function mountSession(el: HTMLElement, study: Study, opts: SessionOptions
 
   function progressText(i: number) {
     const s = steps[i];
-    return s.kind === "panel" || s.kind === "clip" ? `${s.n} of ${s.of}` : "";
+    return s.kind === "panel" || s.kind === "clip" || s.kind === "practice" ? `${s.n} of ${s.of}` : "";
   }
 
   function shortcutsToggle(questions: Question[]) {
@@ -259,8 +278,8 @@ export function mountSession(el: HTMLElement, study: Study, opts: SessionOptions
     );
   }
 
-  function renderItem(i: number, s: Extract<Step, { kind: "panel" | "clip" }>) {
-    const part = s.kind === "panel" ? "baseline" : "clips";
+  function renderItem(i: number, s: Extract<Step, { kind: "panel" | "clip" | "practice" }>) {
+    const part: AnswerPart = s.kind === "panel" ? "baseline" : s.kind === "practice" ? "practice" : "clips";
     const { el: navEl, next } = nav(i);
     const onChange = () => {
       persist();
@@ -274,7 +293,7 @@ export function mountSession(el: HTMLElement, study: Study, opts: SessionOptions
         h("figure", { class: "bp-still" }, still(s.code, "The still image to rate", "(min-width: 720px) 44rem, 100vw")),
       );
     } else {
-      const item = clipItem.get(s.code)!;
+      const item = (s.kind === "practice" ? practiceItem : clipItem).get(s.code)!;
       const caption = item.group !== undefined ? study.parts.clips.captions?.[item.group] : undefined;
       video = h("video", {
         src: item.video,
@@ -289,7 +308,9 @@ export function mountSession(el: HTMLElement, study: Study, opts: SessionOptions
       });
       video.muted = true;
       put(screen, 
-        heading(`Clip ${s.n} of ${s.of}`),
+        heading(s.kind === "practice" ? `Practice ${s.n} of ${s.of}` : `Clip ${s.n} of ${s.of}`),
+        s.kind === "practice" ? h("p", { class: "bp-practice", "data-bp": "practice" }, h("strong", {}, "Practice"), ": these answers are not saved or counted.") : null,
+        ...(s.kind === "practice" && s.n === 1 ? (study.parts.practice?.intro ?? []).map((t) => h("p", {}, rich(t))) : []),
         h(
           "div",
           { class: "bp-media" },
@@ -301,8 +322,8 @@ export function mountSession(el: HTMLElement, study: Study, opts: SessionOptions
         autoplay ? null : h("p", { class: "bp-note" }, "Autoplay is off (your system asks for reduced motion). Press play to watch."),
       );
     }
-    const questions = qs(part);
-    questions.forEach((q, k) => put(screen, question(q, part, s.code, part === "clips" && questions.length > 1 ? k + 1 : null, onChange)));
+    const questions = questionsOf(part);
+    questions.forEach((q, k) => put(screen, question(q, part, s.code, part !== "baseline" && questions.length > 1 ? k + 1 : null, onChange)));
     put(screen, navEl, shortcutsToggle(questions));
   }
 
@@ -371,6 +392,9 @@ export function mountSession(el: HTMLElement, study: Study, opts: SessionOptions
   function go(i: number) {
     if (i < 0 || i >= steps.length) return;
     if (i > state.step && !stepComplete(steps[state.step])) return;
+    settle();
+    // leaving practice for the scored part: from here a reload resumes at the clips
+    if (practiceItems.length && steps[i].kind !== "intro" && steps[i].kind !== "practice") state.practice_done = true;
     state.step = i;
     persist();
     render();
@@ -379,6 +403,7 @@ export function mountSession(el: HTMLElement, study: Study, opts: SessionOptions
     hd?.focus();
     if (s.kind === "clip") announce(`Clip ${s.n} of ${s.of}`);
     else if (s.kind === "panel") announce(`Still image ${s.n} of ${s.of}`);
+    else if (s.kind === "practice") announce(`Practice ${s.n} of ${s.of}`);
   }
 
   function onKey(e: KeyboardEvent) {
@@ -388,7 +413,7 @@ export function mountSession(el: HTMLElement, study: Study, opts: SessionOptions
     const tag = t?.tagName;
     const control = tag === "BUTTON" || tag === "A" || tag === "SUMMARY" || tag === "VIDEO" || tag === "SELECT" || tag === "TEXTAREA" || (tag === "INPUT" && (t as HTMLInputElement).type !== "radio");
     const pressed = keyValue(e.key);
-    if (pressed !== null && (s.kind === "panel" || s.kind === "clip")) {
+    if (pressed !== null && (s.kind === "panel" || s.kind === "clip" || s.kind === "practice")) {
       const sets = [...screen.querySelectorAll<HTMLFieldSetElement>("fieldset.bp-q")];
       const focused = (t?.closest?.("fieldset.bp-q") as HTMLFieldSetElement | null) ?? null;
       const target = focused ?? sets.find((f) => !f.querySelector("input:checked"));
@@ -413,7 +438,7 @@ export function mountSession(el: HTMLElement, study: Study, opts: SessionOptions
       return;
     }
     if (e.key === "Enter" && !control) {
-      if (s.kind === "intro" || ((s.kind === "panel" || s.kind === "clip") && stepComplete(s))) {
+      if (s.kind === "intro" || ((s.kind === "panel" || s.kind === "clip" || s.kind === "practice") && stepComplete(s))) {
         e.preventDefault();
         state.keyboardUsed = true;
         go(state.step + 1);
@@ -442,6 +467,11 @@ export function mountSession(el: HTMLElement, study: Study, opts: SessionOptions
     state.blocks = Math.min(state.blocks, o.blocks.length);
     buildSteps();
     state.step = Math.min(state.step, steps.length - 1);
+    if (practiceItems.length && !state.practice_done) {
+      // practice is not saved, so a reload partway through starts it again
+      if (state.step > practiceItems.length) state.practice_done = true;
+      else if (state.step > 0) state.step = 1;
+    }
     save(store, key, state);
     render();
   });

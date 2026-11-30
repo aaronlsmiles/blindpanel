@@ -44,6 +44,18 @@ const Clip = z.strictObject({
   group: Id.optional(),
 });
 
+/** a warm-up clip: shown before the scored clips, answered in memory only, never ordered or submitted */
+const PracticeItem = z.strictObject({
+  id: Id,
+  /** the id of the panel shown beside this clip */
+  reference: Id,
+  file: z.string().max(256).optional(),
+  /** required: the lock covers it, so the fixed practice material is checkable */
+  sha256: Hex64,
+  /** picks the caption, when the study has captions. Served in study.json: name no model */
+  group: Id.optional(),
+});
+
 const Question = z.strictObject({
   id: Id,
   /** a short name for results headings (not part of the instrument wording) */
@@ -94,6 +106,7 @@ export const StudyConfig = z
     questions: z.array(Question).min(1),
     parts: z.strictObject({
       baseline: z.strictObject({ intro: z.array(Wording).prefault([]) }).optional(),
+      practice: z.strictObject({ intro: z.array(Wording).prefault([]) }).optional(),
       clips: z.strictObject({
         intro: z.array(Wording).prefault([]),
         watch_note: Wording,
@@ -127,6 +140,7 @@ export const StudyConfig = z
     items: z.strictObject({
       panels: z.array(Panel).min(1),
       clips: z.array(Clip).min(1),
+      practice: z.array(PracticeItem).min(1).optional(),
     }),
     reference: z
       .strictObject({
@@ -198,6 +212,17 @@ export const StudyConfig = z
     // a group is served in study.json only when the browser needs it
     const captions = c.parts.clips.captions;
     const groupUsed = grouped || !!first || !!captions;
+    const practice = c.items.practice ?? [];
+    if (practice.length && !c.parts.practice) err(["items", "practice"], "practice items need parts.practice");
+    if (!practice.length && c.parts.practice) err(["parts", "practice"], "parts.practice needs items.practice");
+    const practiceDup = dup(practice.map((x) => x.id));
+    if (practiceDup) err(["items", "practice"], `duplicate practice id ${practiceDup}`);
+    practice.forEach((x, i) => {
+      if (panels.includes(x.id) || c.items.clips.some((k) => k.id === x.id))
+        err(["items", "practice", i, "id"], `practice id ${x.id} is also a clip or panel id`);
+      if (!panels.includes(x.reference)) err(["items", "practice", i, "reference"], `no panel named ${x.reference}`);
+      if (x.group !== undefined && !captions) err(["items", "practice", i, "group"], "a group has no effect unless parts.clips.captions uses it");
+    });
     c.items.clips.forEach((x, i) => {
       if (grouped && x.group === undefined) err(["items", "clips", i, "group"], "a grouped study needs a group on every clip");
       else if (first && x.group === undefined) err(["items", "clips", i, "group"], "first_block needs a group on every clip");
@@ -205,7 +230,7 @@ export const StudyConfig = z
         err(["items", "clips", i, "group"], "a group has no effect unless parts.clips.grouped is true");
     });
     if (captions) {
-      const used = new Set(c.items.clips.map((x) => x.group).filter((g) => g !== undefined));
+      const used = new Set([...c.items.clips, ...practice].map((x) => x.group).filter((g) => g !== undefined));
       for (const g of used) if (!(g in captions)) err(["parts", "clips", "captions"], `group ${g} has no caption`);
       for (const g of Object.keys(captions)) if (!used.has(g)) err(["parts", "clips", "captions", g], `no clip is in group ${g}`);
     }
@@ -255,6 +280,7 @@ export const StudyConfig = z
         p.display?.forEach((d, k) => d.file || err(["items", "panels", i, "display", k, "file"], "local media need a file")),
       );
       c.items.clips.forEach((p, i) => p.file || err(["items", "clips", i, "file"], "local media need a file"));
+      practice.forEach((p, i) => p.file || err(["items", "practice", i, "file"], "local media need a file"));
     }
   });
 

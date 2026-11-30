@@ -34,3 +34,10 @@ export const issues = (c: unknown) => {
 export async function kitStudy(groups: (string | undefined)[], edit: (c: any) => void = () => {}) {
   return compile(StudyConfig.parse(kitConfig(groups, edit)), io);
 }
+
+export const PRACTICE_SHA = "ab".repeat(32);
+/** one or two practice items beside the panel the scored clips use */
+export const withPractice = (c: any, items: any[] = [{ id: "warm-up", reference: "panel-a", file: "warm-up.mp4", sha256: PRACTICE_SHA }]) => {
+  c.items.practice = structuredClone(items);
+  c.parts.practice = { intro: ["A **practice** round first."] };
+};

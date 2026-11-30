@@ -19,6 +19,7 @@ type Wording = Pick<Study, "scales" | "questions"> & {
   parts: {
     baseline: { intro: string[] } | null;
     clips: { intro: string[]; watch_note: string; captions?: Record<string, string> };
+    practice?: { intro: string[]; items: { sha256?: string; group?: string }[] };
   };
 };
 
@@ -44,6 +45,9 @@ export function instrumentText(s: Wording) {
     },
     // hashed only when present, so a study without captions keeps the hash it had before they existed
     ...(s.parts.clips.captions ? { captions: s.parts.clips.captions } : {}),
+    ...(s.parts.practice
+      ? { practice: { intro: s.parts.practice.intro, items: s.parts.practice.items.map(({ sha256, group }) => ({ sha256, group })) } }
+      : {}),
   };
 }
 

@@ -122,6 +122,11 @@
   .bp-watch {
     font-size: 14px;
   }
+  .bp-practice {
+    font-size: 14px;
+    border-left: 3px solid var(--bp-line);
+    padding-left: 10px;
+  }
 
   /* intro: the questions and their full scales */
   .bp-qintro {

@@ -187,6 +187,21 @@
           },
           "additionalProperties": false
         },
+        "practice": {
+          "type": "object",
+          "properties": {
+            "intro": {
+              "default": [],
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4000
+              }
+            }
+          },
+          "additionalProperties": false
+        },
         "clips": {
           "type": "object",
           "properties": {
@@ -437,6 +452,41 @@
               "id",
               "reference",
               "label"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "practice": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+              },
+              "reference": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+              },
+              "file": {
+                "type": "string",
+                "maxLength": 256
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "group": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+              }
+            },
+            "required": [
+              "id",
+              "reference",
+              "sha256"
             ],
             "additionalProperties": false
           }

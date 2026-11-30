@@ -60,6 +60,8 @@ export async function compile(c: StudyConfig, io: CompileIO): Promise<Compiled> 
   ]);
   const clipOf = (id: string) => c.items.clips.find((x) => x.id === id)!;
   const revealItem = (x: (typeof c.items.clips)[number]) => ({ label: x.label, meta: x.meta, ...(x.link ? { link: x.link } : {}) });
+  const practice = c.items.practice ?? [];
+  const practiceCode = await assignCodes(c.blinding.seed, "practice", practice.map((x) => x.id));
   const panelCode = await assignCodes(c.blinding.seed, "panel", c.items.panels.map((x) => x.id));
   const remote = isRemote(c.media.base);
   const media: Compiled["media"] = [];
@@ -124,6 +126,17 @@ export async function compile(c: StudyConfig, io: CompileIO): Promise<Compiled> 
         : {}),
     },
   };
+  if (c.parts.practice) {
+    parts.practice = {
+      intro: c.parts.practice.intro,
+      items: practice.map((x) => ({
+        code: practiceCode[x.id],
+        video: place(practiceCode[x.id], x.file, ".mp4", x.sha256),
+        reference: panelCode[x.reference],
+        ...(x.group !== undefined ? { group: x.group } : {}),
+      })),
+    };
+  }
   const panels = c.items.panels.map((p) => {
     const code = panelCode[p.id];
     const image = place(code, p.file, ".png", p.sha256);
@@ -133,7 +146,18 @@ export async function compile(c: StudyConfig, io: CompileIO): Promise<Compiled> 
       .map((d) => ({ url: place(`${code}-w${d.width}`, d.file, ".webp", d.sha256), width: d.width }));
     return { code, image, display };
   });
-  const text_sha256 = await textHash(instrumentText({ scales, questions, parts }));
+  const text_sha256 = await textHash(
+    instrumentText({
+      scales,
+      questions,
+      parts: {
+        ...parts,
+        practice: c.parts.practice
+          ? { intro: c.parts.practice.intro, items: practice.map((x) => ({ sha256: x.sha256, ...(x.group !== undefined ? { group: x.group } : {}) })) }
+          : undefined,
+      },
+    }),
+  );
 
   const study: Study = {
     blindpanel: 1,

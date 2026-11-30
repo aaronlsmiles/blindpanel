@@ -10,7 +10,7 @@ export interface Study {
   questions: Question[];
   /** reference stills: shown beside clips, and rated in the baseline part when there is one */
   panels: { code: string; image: string; display?: DisplayCopy[] }[];
-  parts: { baseline: BaselinePart | null; clips: ClipsPart };
+  parts: { baseline: BaselinePart | null; clips: ClipsPart; practice?: PracticePart };
   modes: { public: { submit: boolean; tally: boolean; min_crowd_n: number } };
   endpoints: { submit: string; tally: string; reveal: string };
   privacy: string;
@@ -48,6 +48,12 @@ export interface Question {
 
 export interface BaselinePart {
   intro: string[];
+}
+
+/** warm-up clips (docs/order.md excluded: never ordered, never submitted); served in study.json, so they name no model */
+export interface PracticePart {
+  intro: string[];
+  items: { code: string; video: string; reference: string; group?: string }[];
 }
 
 export interface ClipsPart {

@@ -145,7 +145,7 @@ export async function verify(l: Loaded, o: VerifyOptions = {}): Promise<Check[]>
 
   // 4. blinding: nothing that names a model before the reveal
   check("banned terms are declared", l.banned.length > 0, "set blinding.banned_terms_file");
-  const urlHits = [...s.panels.map((p) => p.image), ...s.parts.clips.items.map((i) => i.video)].flatMap((u) => findBanned(u, l.banned).map((h) => `${u}: ${h}`));
+  const urlHits = [...s.panels.map((p) => p.image), ...s.parts.clips.items.map((i) => i.video), ...(s.parts.practice?.items ?? []).map((i) => i.video)].flatMap((u) => findBanned(u, l.banned).map((h) => `${u}: ${h}`));
   check("no banned term in media URLs", !urlHits.length, urlHits.slice(0, 5).join("; "));
   const studyHits = findBanned(JSON.stringify(s), l.banned);
   check("no banned term in study.json", !studyHits.length, studyHits.join(", "));
