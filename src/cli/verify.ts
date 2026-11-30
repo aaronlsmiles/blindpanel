@@ -106,6 +106,8 @@ export async function verify(l: Loaded, o: VerifyOptions = {}): Promise<Check[]>
   let baselineFirst = true;
   let together = true;
   let covered = true;
+  let blocksOk = true;
+  const c0 = s.parts.clips;
   const groupOf = new Map(s.parts.clips.items.map((i) => [i.code, i.group]));
   let undrawable: string | undefined;
   const firsts = new Set<string>();
@@ -125,6 +127,14 @@ export async function verify(l: Loaded, o: VerifyOptions = {}): Promise<Check[]>
     if (JSON.stringify(a) !== JSON.stringify(b)) deterministic = false;
     firsts.add(a.clips.join());
     if (s.parts.clips.grouped && !groupsTogether(a.clips, groupOf)) together = false;
+    const c = s.parts.clips;
+    const len = a.clips.length;
+    const want = [Math.min(c.session_size, len)];
+    if (c.extend && want[0] < len) {
+      const size = c.extend_size ?? len - want[0];
+      for (let left = len - want[0]; left > 0; left -= size) want.push(Math.min(size, left));
+    }
+    if (a.blocks.map((b) => b.clips.length).join() !== want.join() || a.blocks.flatMap((b) => b.clips).join() !== a.clips.join()) blocksOk = false;
     if (s.parts.clips.first_block && !coversEachGroupOnce(a.blocks[0].clips, groupOf)) covered = false;
     if (s.parts.baseline) {
       const asked = new Set<string>();
@@ -140,6 +150,10 @@ export async function verify(l: Loaded, o: VerifyOptions = {}): Promise<Check[]>
     check("orders differ across sessions", clipCodes.length < 3 || firsts.size > 1);
     if (s.parts.baseline) check("each clip's still is rated before the clip", baselineFirst);
     if (s.parts.clips.grouped) check("grouped orders keep each group's clips together", together);
+    check(
+      c0.extend_size !== undefined ? "blocks are session_size, then extend_size each, the last shorter" : c0.extend ? "blocks are session_size, then the rest" : "the session is one block",
+      blocksOk,
+    );
     if (s.parts.clips.first_block) check("every first block covers each group once", covered);
   }
 

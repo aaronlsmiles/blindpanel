@@ -101,6 +101,17 @@ def order_with_first_block(items, seed, participant):
     return first + shuffle(rest, f"{seed}:clips:{participant}")
 
 
+def blocks(order, session_size, extend, extend_size=None):
+    """docs/order.md, "Sessions and blocks": the first block is the first min(session_size, len) codes; with `extend`, the
+    rest is one block, or blocks of `extend_size` codes in order (the last may be shorter)."""
+    n = min(session_size, len(order))
+    out = [order[:n]]
+    if extend and n < len(order):
+        size = extend_size or len(order) - n
+        out += [order[at:at + size] for at in range(n, len(order), size)]
+    return out
+
+
 def main():
     items = [f"x{i}" for i in range(10)]
     vectors = []
@@ -130,9 +141,13 @@ def main():
                            for its in (stratified, single)
                            for seed in ("demo", "first-block-demo-1")
                            for p in ("00000000-0000-4000-8000-000000000000", "a", "b", "c")]
+    seq = [f"x{i}" for i in range(7)]
+    block_vectors = [{"order": o, "session_size": ss, "extend": ex, "extend_size": es, "blocks": blocks(o, ss, ex, es)}
+                     for o in (seq, seq[:3])
+                     for ss, ex, es in ((3, False, None), (3, True, None), (3, True, 2), (3, True, 3), (3, True, 4), (1, True, 1), (9, True, 2))]
     print(json.dumps({"next": {"key": "demo:clips:a", "values": [rng.next() for _ in range(10)]},
                       "vectors": vectors, "repeats": repeat_vectors, "groups": group_vectors,
-                      "first_block": first_block_vectors}, indent=1))
+                      "first_block": first_block_vectors, "blocks": block_vectors}, indent=1))
 
 
 if __name__ == "__main__":

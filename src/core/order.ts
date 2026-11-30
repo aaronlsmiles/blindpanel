@@ -113,6 +113,20 @@ export async function withFirstBlock(items: readonly { code: string; group: stri
   return [...first, ...(await shuffle(rest, orderKey(seed, "clips", participant)))];
 }
 
+/**
+ * docs/order.md, "Sessions and blocks": the first block is the first `sessionSize` codes; with `extend`, the rest is
+ * one block, or blocks of `extendSize` codes in order (the last may be shorter). scripts/order_ref.py (`blocks`) is the reference.
+ */
+export function splitBlocks(order: readonly string[], sessionSize: number, extend: boolean, extendSize?: number): string[][] {
+  const n = Math.min(sessionSize, order.length);
+  const out = [order.slice(0, n)];
+  if (extend && n < order.length) {
+    const size = extendSize ?? order.length - n;
+    for (let at = n; at < order.length; at += size) out.push(order.slice(at, at + size));
+  }
+  return out;
+}
+
 export async function participantOrder(study: Study, participant: string): Promise<ParticipantOrder> {
   const part = study.parts.clips;
   // without repeats this is every code, so a 0.1/0.2 study's order is unchanged
@@ -129,12 +143,7 @@ export async function participantOrder(study: Study, participant: string): Promi
     ? await shuffle(study.panels.map((p) => p.code), orderKey(study.seed, "baseline", participant))
     : [];
   const ref = new Map(part.items.map((i) => [i.code, i.reference]));
-  const n = Math.min(part.session_size, clips.length);
-  const groups = [clips.slice(0, n)];
-  if (part.extend && n < clips.length) {
-    const size = part.extend_size ?? clips.length - n;
-    for (let at = n; at < clips.length; at += size) groups.push(clips.slice(at, at + size));
-  }
+  const groups = splitBlocks(clips, part.session_size, part.extend, part.extend_size);
   const asked = new Set<string>();
   const blocks = groups.map((g) => {
     const want = new Set(g.map((c) => ref.get(c)));
