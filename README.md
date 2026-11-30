@@ -13,6 +13,8 @@ git clone <this repo> blindpanel && cd blindpanel
 npm run setup            # install, build, verify the examples, then serve one at http://localhost:5173
 ```
 
+Also in the kit: framework-free viewer elements, `<bp-clip-compare>` and `<bp-scrubber>` (`blindpanel/viewers`), for showing a clip beside its source panel, two clips on one clock, and a measure curve that seeks the clip. One `src` pointing at a take JSON mounts one on any page. See [docs/viewers.md](docs/viewers.md).
+
 ## What it explores
 
 Can a blinded rating study be something you clone, not something you rebuild?
