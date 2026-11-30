@@ -4,6 +4,7 @@ const SYN = 5310;
 const SD = 5311;
 const CH = 5312;
 const KIT = 5313;
+const VW = 5314;
 const stilldrawn = !!process.env.BP_STILLDRAWN; // needs the network (media on R2)
 
 const sizes = [
@@ -19,14 +20,23 @@ export default defineConfig({
   retries: 0,
   reporter: process.env.CI ? "github" : "list",
   use: { trace: "retain-on-failure" },
-  projects: sizes.flatMap((s) =>
-    schemes.map((colorScheme) => ({
-      name: `${s.name}-${colorScheme}`,
-      testMatch: stilldrawn ? /.*\.spec\.ts/ : /(synthetic|choice|kit)\.spec\.ts/,
-      use: { ...devices["Desktop Chrome"], viewport: s.viewport, isMobile: "isMobile" in s, hasTouch: "hasTouch" in s, colorScheme },
-    })),
-  ),
+  projects: [
+    ...sizes.flatMap((s) =>
+      schemes.map((colorScheme) => ({
+        name: `${s.name}-${colorScheme}`,
+        testMatch: stilldrawn ? /.*\.spec\.ts/ : /(synthetic|choice|kit|viewers|viewers-seek)\.spec\.ts/,
+        use: { ...devices["Desktop Chrome"], viewport: s.viewport, isMobile: "isMobile" in s, hasTouch: "hasTouch" in s, colorScheme },
+      })),
+    ),
+    // frame-accurate seeking differs by engine: WebKit runs only the seek spec
+    { name: "webkit-seek", testMatch: /viewers-seek\.spec\.ts/, use: { ...devices["Desktop Safari"] } },
+  ],
   webServer: [
+    {
+      command: `node scripts/serve.mjs . ${VW}`,
+      url: `http://127.0.0.1:${VW}/examples/viewers/index.html`,
+      reuseExistingServer: !process.env.CI,
+    },
     {
       command: `node bin/blindpanel.mjs dev examples/synthetic/study.yaml --port ${SYN} --out .blindpanel/e2e/synthetic`,
       url: `http://localhost:${SYN}/`,

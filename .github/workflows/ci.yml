@@ -17,7 +17,7 @@ jobs:
       - run: npm run typecheck
       - run: npm run build
       - run: npm test # unit, goldens (alpha and rho to 1e-12), SQL in PGlite, schema freshness
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium webkit
       - run: npm run e2e # synthetic example: keyboard-only, axe, reduced motion, no early reveal
   secrets:
     runs-on: ubuntu-latest

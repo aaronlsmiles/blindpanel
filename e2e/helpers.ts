@@ -59,3 +59,37 @@ export async function expectWholeWords(page: Page, selector: string) {
   );
   expect(broken, "words broken across lines").toEqual([]);
 }
+
+/**
+ * Which frame a viewer's video is showing, read from the frame number the example clips burn in as
+ * ten black or white cells (bit k at x = 16k+8, y = 8, least significant on the left).
+ * Waits for the seek to finish and the frame to be painted before it looks.
+ */
+export const readFrame = (page: Page, viewer: string, nth = 0): Promise<number> =>
+  page.evaluate(
+    async ({ viewer, nth }) => {
+      const v = document.querySelectorAll<HTMLVideoElement>(`${viewer} video`)[nth];
+      const until = (ok: () => boolean) =>
+        new Promise<void>((done, fail) => {
+          const t0 = performance.now();
+          const tick = () => (ok() ? done() : performance.now() - t0 > 8000 ? fail(new Error("video did not settle")) : requestAnimationFrame(tick));
+          tick();
+        });
+      await until(() => v.readyState >= 2 && !v.seeking);
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const c = document.createElement("canvas");
+      c.width = v.videoWidth;
+      c.height = v.videoHeight;
+      const g = c.getContext("2d", { willReadFrequently: true })!;
+      g.drawImage(v, 0, 0);
+      let n = 0;
+      for (let k = 0; k < 10; k++) {
+        const px = g.getImageData(16 * k + 6, 6, 4, 4).data;
+        let sum = 0;
+        for (let i = 0; i < px.length; i += 4) sum += px[i] + px[i + 1] + px[i + 2];
+        if (sum / (px.length / 4) / 3 > 128) n |= 1 << k;
+      }
+      return n;
+    },
+    { viewer, nth },
+  );

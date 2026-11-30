@@ -170,14 +170,17 @@ export class BpScrubber extends ElementBase {
     const y = L.y(near.v);
     root.append(svg("line", { class: "bpv-mark-line", x1: x, x2: x, y1: M.t, y2: HEIGHT - M.b }), svg("circle", { class: "bpv-mark", cx: x, cy: y, r: 4 }));
     const raw = this.getAttribute("break-label");
-    if (raw) {
-      // about 6 px a character at 11 px: keep the label inside the plot, on whichever side of the marker has room
-      const room = L.width - M.l - M.r;
-      const max = Math.max(4, Math.floor(room / 6));
-      const label = raw.length > max ? `${raw.slice(0, max - 1)}…` : raw;
-      const right = x + 7 + label.length * 6 > L.width - M.r;
-      root.append(svg("text", { class: "bpv-mark-label", x: x + (right ? -7 : 7), y: M.t + 10, "text-anchor": right ? "end" : "start" }, label));
-    }
+    if (!raw) return;
+    // the label goes on whichever side of the marker has more room, and is cut to fit it
+    const roomRight = L.width - M.r - x - 7;
+    const roomLeft = x - 7 - M.l;
+    const right = roomLeft > roomRight;
+    const room = Math.max(24, right ? roomLeft : roomRight);
+    const text = svg("text", { class: "bpv-mark-label", x: x + (right ? -7 : 7), y: M.t + 10, "text-anchor": right ? "end" : "start" }, raw);
+    root.append(text);
+    let n = raw.length;
+    const width = () => (typeof text.getComputedTextLength === "function" ? text.getComputedTextLength() : n * 6.5);
+    while (n > 1 && width() > room && root.isConnected) text.textContent = `${raw.slice(0, --n).trimEnd()}…`;
   }
 
   #table() {

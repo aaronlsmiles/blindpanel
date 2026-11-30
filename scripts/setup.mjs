@@ -35,7 +35,7 @@ if (ci) {
   run("Unit, golden and SQL tests", npm, ["test"]);
   // on a fresh Linux runner the browser also needs system libraries
   const deps = process.env.CI && process.platform === "linux" ? ["--with-deps"] : [];
-  run("Browser for the end-to-end tests (skipped if present)", npx, ["playwright", "install", ...deps, "chromium"]);
+  run("Browser for the end-to-end tests (skipped if present)", npx, ["playwright", "install", ...deps, "chromium", "webkit"]);
   run("End-to-end tests (1440 and 390 px, light and dark)", npm, ["run", "e2e"]);
   console.log("\n✓ setup --ci passed: a clean clone builds, verifies and passes every test.");
 } else {

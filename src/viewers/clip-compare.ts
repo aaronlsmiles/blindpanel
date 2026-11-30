@@ -322,8 +322,12 @@ export class BpClipCompare extends ElementBase {
   #playing() {
     const d = this.#driver().video;
     if (this.#ui.play) this.#ui.play.textContent = d.paused ? "Play" : "Pause";
-    if (d.paused) this.#stopLoop();
-    else this.#startLoop();
+    if (d.paused) {
+      this.#stopLoop();
+      // the last frame announced can trail the one on screen by a frame; stepping starts from what is shown
+      const a = this.#clips[0];
+      if (d.readyState >= 1) this.#emit(frameForTime(d.currentTime, a.fps, this.#framesOf(a)));
+    } else this.#startLoop();
     this.toggleAttribute("data-bp-playing", !d.paused);
   }
 
