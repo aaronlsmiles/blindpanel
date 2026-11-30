@@ -13,7 +13,7 @@ const codes = Array.from({ length: N }, (_, i) => `c${i}`);
 const raterScores = [1, 2, 3, 4, 5, 2, 4, 3, 5];
 const mine = [2, 2, 4, 4, 5, 1, 5, 3, 4];
 
-function fixture(over: { raters?: number[][]; names?: string[] } = {}) {
+function fixture(over: { raters?: (number | null)[][]; names?: string[] } = {}) {
   const rows = over.raters ?? [raterScores];
   const study = {
     blindpanel: 1, id: "one", instrument: "1", text_sha256: "", seed: "s", title: "t",
@@ -98,5 +98,42 @@ describe("results page with one reference rater", () => {
     track(mountResults(el, { study, reveal, submission }));
     expect(el.textContent).toContain("each rater against the others");
     expect(el.textContent).not.toContain("the reference rater");
+  });
+});
+
+describe("single-reference copy", () => {
+  const mountOne = (o: Parameters<typeof fixture>[0], tally = false) => {
+    const f = fixture(o);
+    if (tally) { f.study.modes.public.tally = true; f.study.modes.public.submit = false; }
+    const el = document.createElement("div");
+    document.body.append(el);
+    track(mountResults(el, { ...f, ...(tally ? { loadTally: async () => ({ n_sessions: 3, items: Object.fromEntries(codes.map((c) => [c, { q: { n: 3, counts: [0, 1, 1, 1, 0] } }])) }) as any } : {}) }));
+    return el;
+  };
+  test("the count is the clips both of you rated, not the clips you rated", () => {
+    const withGaps = [...raterScores].map((v, i) => (i === 2 || i === 6 ? null : v));
+    const t = mountOne({ raters: [withGaps] }).querySelector('[data-bp="headline"]')!.textContent;
+    expect(t).toContain("over 7 clips");
+  });
+  test("the heading says the reference rater, not the panel; a two-rater panel keeps 'About this panel'", () => {
+    const f = fixture({});
+    f.reveal.reference!.caveats = ["A caveat."];
+    const el = document.createElement("div");
+    document.body.append(el);
+    track(mountResults(el, f));
+    expect(el.textContent).toContain("About the reference rater");
+    expect(el.textContent).not.toContain("About this panel");
+    const g = fixture({ raters: [raterScores, [5, 4, 3, 2, 1, 1, 2, 3, 4]] });
+    g.reveal.reference!.caveats = ["A caveat."];
+    const el2 = document.createElement("div");
+    document.body.append(el2);
+    track(mountResults(el2, g));
+    expect(el2.textContent).toContain("About this panel");
+  });
+  test("the crowd line names the reference rater when there is one", async () => {
+    const el = mountOne({}, true);
+    await new Promise((r) => setTimeout(r, 10));
+    expect(el.textContent).toContain("agrees with the reference rater's at ρ");
+    expect(el.textContent).not.toContain("agrees with the panel's");
   });
 });

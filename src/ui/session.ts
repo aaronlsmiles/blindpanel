@@ -348,8 +348,16 @@ export function mountSession(el: HTMLElement, study: Study, opts: SessionOptions
     back.addEventListener("click", () => go(i - 1));
     put(screen, 
       heading(`Done: ${rated} ${rated === 1 ? "clip" : "clips"} rated`),
-      h("p", {}, opts.end?.text ?? "Next you'll see which model made each clip and how your answers compare with the reference panel's."),
-      remaining && more ? h("p", {}, `The reference panel rated all ${rated + remaining}. You can rate more first if you like.`) : null,
+      h("p", {}, opts.end?.text ?? `Next you'll see which model made each clip and how your answers compare with the ${study.single_reference ? "reference rater's" : "reference panel's"}.`),
+      remaining && more
+        ? h(
+            "p",
+            {},
+            inBlocks || study.single_reference
+              ? `The reference panel rated all ${rated + remaining}. You can rate more first if you like.`
+              : `The panel's raters each did all ${rated + remaining}. You can do the rest first if you like.`,
+          )
+        : null,
       h("div", { class: "bp-nav bp-nav-end" }, back, more, see),
     );
   }

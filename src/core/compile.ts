@@ -184,6 +184,8 @@ export async function compile(c: StudyConfig, io: CompileIO): Promise<Compiled> 
     reference: c.reference ? loadReference(c, io) : null,
   };
 
+  if (reveal.reference?.raters.length === 1) study.single_reference = true;
+
   const banned = c.blinding.banned_terms_file ? parseBanned(io.readText(c.blinding.banned_terms_file)) : [];
   const refs = {
     clips: Object.fromEntries([

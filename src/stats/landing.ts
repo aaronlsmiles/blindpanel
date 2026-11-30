@@ -32,6 +32,8 @@ export interface Landing {
   alpha_with_you: number | null;
   /** set when the panel is one rater: rho_you is you against that rater, and no panel statistic exists */
   single_reference?: true;
+  /** with a single reference: the items both you and that rater rated, which is what rho is over */
+  n_paired?: number;
   metrics: {
     id: string;
     label: string;
@@ -93,7 +95,7 @@ export function landing(inp: LandingInput, question?: string): Landing {
     bias,
     alpha_panel: single ? null : krippendorffOrdinal(sub),
     alpha_with_you: single ? null : krippendorffOrdinal([...sub, you]),
-    ...(single ? { single_reference: true as const } : {}),
+    ...(single ? { single_reference: true as const, n_paired: spearmanPairs(you, col(panel[0])).n } : {}),
     metrics,
     caveats,
   };

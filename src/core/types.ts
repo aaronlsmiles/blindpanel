@@ -14,6 +14,8 @@ export interface Study {
   modes: { public: { submit: boolean; tally: boolean; min_crowd_n: number } };
   endpoints: { submit: string; tally: string; reveal: string };
   privacy: string;
+  /** set only when the reference panel is one rater: the page words its copy for "the reference rater" */
+  single_reference?: true;
 }
 
 /** a smaller copy of a still, narrowest first; the page offers them as a srcset */

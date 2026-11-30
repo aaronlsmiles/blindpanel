@@ -71,7 +71,7 @@ export function mountResults(el: HTMLElement, o: ResultsOptions): ResultsControl
         ? "All your answers to this question were the same, so agreement can't be measured."
         : "Too few answers to measure agreement.";
     }
-    if (l.single_reference) return `Your ρ with the reference rater is ${f2(l.rho_you)}, over ${l.n} clips (1 is the same order, 0 none, −1 the opposite).`;
+    if (l.single_reference) return `Your ρ with the reference rater is ${f2(l.rho_you)}, over ${l.n_paired ?? l.n} clips (1 is the same order, 0 none, −1 the opposite).`;
     const tail = `(your ρ ${f2(l.rho_you)}; the raters' range from ${f2(Math.min(...l.rater_rhos.map((r) => r.rho ?? 1)))} to ${f2(Math.max(...l.rater_rhos.map((r) => r.rho ?? -1)))})`;
     if (l.beats === l.of) return `You agree with the panel's average more closely than every one of its ${l.of} raters does ${tail}.`;
     if (l.beats === 0) return `You agree with the panel's average less closely than all ${l.of} of its raters do ${tail}.`;
@@ -305,7 +305,7 @@ export function mountResults(el: HTMLElement, o: ResultsOptions): ResultsControl
           });
           const panelMean = codes.map((_, j) => nanmean(ref?.ratings[q.id].map((r) => r[j]) ?? []));
           const { rho, n } = spearmanPairs(crowdMean, panelMean);
-          lines.push(`${qName(q, k)}: the crowd's average agrees with the panel's at ρ ${f2(rho)} over ${n} clips; the crowd's own α is ${f2(alphaFromCounts(counts))}.`);
+          lines.push(`${qName(q, k)}: the crowd's average agrees with ${ref?.raters.length === 1 ? "the reference rater's" : "the panel's"} at ρ ${f2(rho)} over ${n} clips; the crowd's own α is ${f2(alphaFromCounts(counts))}.`);
         }
         box.replaceChildren(
           h("h3", {}, "Other visitors"),
@@ -346,7 +346,7 @@ export function mountResults(el: HTMLElement, o: ResultsOptions): ResultsControl
         ? h(
             "section",
             { class: "bp-section" },
-            h("h3", {}, "About this panel"),
+            h("h3", {}, ref.raters.length === 1 ? "About the reference rater" : "About this panel"),
             ...(ref.caveats ?? []).map((c) => h("p", {}, rich(c))),
             h("p", {}, "You chose to take part, so where you land is a reading for you, not a study result."),
             ref.attribution ? h("p", { class: "bp-note" }, ref.attribution) : null,

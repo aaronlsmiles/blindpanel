@@ -52,3 +52,28 @@ describe("practice leaves no trace in delivery", () => {
     expect(c.getState().kind).toBe("clip");
   });
 });
+
+describe("end-screen copy", () => {
+  async function toEnd(study: Parameters<typeof mountSession>[1]) {
+    const { c } = await mount(study);
+    btn("start")!.click();
+    while (c.getState().kind === "clip") { click(3); btn("next")!.click(); }
+    return document.body.textContent ?? "";
+  }
+  test("a 0.4-style study (extend, no extend_size, a panel of several) keeps the old line", async () => {
+    const { study } = await kitStudy(G);
+    expect(study.single_reference).toBeUndefined();
+    const t = await toEnd(study);
+    expect(t).toContain("The panel's raters each did all 4. You can do the rest first if you like.");
+    expect(t).toContain("compare with the reference panel's.");
+  });
+  test("extend_size, or a single reference rater, gets the new line", async () => {
+    const a = await toEnd((await kitStudy(G, (c) => (c.parts.clips.extend_size = 2))).study);
+    expect(a).toContain("The reference panel rated all 4. You can rate more first if you like.");
+    cleanup();
+    const one = (await kitStudy(G)).study;
+    const b = await toEnd({ ...one, single_reference: true });
+    expect(b).toContain("The reference panel rated all 4.");
+    expect(b).toContain("compare with the reference rater's.");
+  });
+});

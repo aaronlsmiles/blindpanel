@@ -110,12 +110,12 @@ describe("extend_size: the session", () => {
     expect(Object.keys(e.submission.answers.clips)).toHaveLength(5);
     expect(await validateSubmission(study, JSON.parse(JSON.stringify(e.submission)))).toMatchObject({ ok: true });
   });
-  test("a one-rater panel reads true on the end screen too", async () => {
+  test("without extend_size, a panel of several keeps its old end-screen line", async () => {
     const { study } = await kitStudy(G);
     const c = await mount(study);
     btn("start")!.click();
     await throughBlock(c);
     expect(btn("extend")!.textContent).toBe("Rate the other 4 clips first");
-    expect(document.body.textContent).toContain("The reference panel rated all 7.");
+    expect(document.body.textContent).toContain("The panel's raters each did all 7.");
   });
 });
