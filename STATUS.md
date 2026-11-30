@@ -67,6 +67,12 @@ Closed 30 Oct 2026 (Aaron), with a caveat; the evidence is in the explorer's STA
 
 ## Next
 
+- **0.5.0 (rating additions) and 0.6.0 (viewers), staged 30 Nov 2026, local only.** Neither is tagged, pushed or released, and neither has its version bumped.
+  - **Branches:** `v0.5.0-rating` (14 commits on `main`) and `v0.6.0-viewers` (10 more on top of it). The working copy is on `v0.6.0-viewers`.
+  - **0.5.0:** a single-reference "where you land"; `extend_size` (the extension served in blocks); `first_block` (a stratified first block, with a Python reference, vectors and a `verify` check); captions per group, inside the lock; and practice items as their own part, answered in memory only. A study without the new keys orders, locks and renders exactly as 0.4.0. The v0.1 hashes and a pinned instrument-2 hash are unchanged.
+  - **0.6.0:** `<bp-clip-compare>` and `<bp-scrubber>` under `blindpanel/viewers`. They are light-DOM elements that upgrade server-rendered markup, with one shared clock in time and per-clip fps and frame counts. They read a format-1 take JSON (zod schema plus `schema/take.schema.json`). The phone budget is met with `preload="none"`, posters, reserved size and an off-screen pause. Examples are synthetic CC0 in `examples/viewers`, documented in `docs/viewers.md`.
+  - **Tests:** 516 unit and 140 e2e. The new `webkit-seek` project lands frame-exact seeks in Chromium and WebKit. An independent review of 0.5.0 found no blockers, and its seven fixes are in.
+  - **Before a tag:** bump the version (package.json and `UI_VERSION`), date the CHANGELOG sections, run the private identifier scan, then follow docs/RELEASING.md. 0.4.0 is unreleased too: release it first or with these, Aaron's call.
 - **Done 30 Oct: P10 shipped (folded into P01).** v0.1.0 released (https://github.com/aaronlsmiles/blindpanel/releases/tag/v0.1.0); CI and the clean-clone workflow green on GitHub's runners; live demo at https://stilldrawn.studionephele.com/rate; film on R2. Success criteria 1–4 met (criterion 4: the 45 s card length, an exception recorded above).
 - **v0.1.1 candidates:** `blindpanel db check`; quiet npm 11's `fsevents` install-script warnings; the design critique's copy items (progress restarting at "Clip 1 of 8", "Done" leaving out the stills, a key for the author's hollow dots, notes repeating on every screen).
 - **0.4.0 (grouped order)** committed on `main` 26 Nov 2026, local only: not tagged, pushed or released. Before a tag: the clean-clone `setup --ci` and the private identifier scan (docs/RELEASING.md steps 1 and 3).

@@ -62,3 +62,23 @@ Other things worth keeping.
 - **Private addresses only.** `--lan` listens on each RFC 1918 address beside localhost, not on `0.0.0.0`, so a VPN or a public interface stays closed. With no private address it refuses to start.
 
 **Spend:** £0.
+
+## 2026-11-30: 0.5.0 (rating additions) and 0.6.0 (viewers), staged
+
+**Why.** A public study wanted things 0.4.0 couldn't do: two practice clips before the scored ones, a first block holding one clip from each of nine shots, a line per shot saying what it asks for, extension in blocks of nine, and "where you land" against a single reference rater. Separately, a page wanted to show a clip beside its source with a frame scrubber over a measure curve. The two went into two releases, so a viewer fix never forces re-verifying the instrument.
+
+**Order of work.** The rating half came first, test-first:
+1. The single-reference path.
+2. `extend_size`.
+3. The stratified first block, with the Python reference and vectors written before the TypeScript.
+4. Captions in the lock.
+5. Practice.
+6. A small example using every new key.
+
+An independent review then found no blockers and seven fixes, each made test-first. The viewers followed on their own branch.
+
+**Surprises worth keeping.**
+- **Practice leaked one bit.** Answering a practice clip with the keyboard set the submission's `keyboard` flag. Practice now leaves every submitted field alone.
+- **Unchanged copy is a compatibility promise too.** Rewording the end-screen line for every study would have changed a pinned study's screen without changing its hash. The old line stays unless `extend_size` is set or the panel is one rater.
+- **The frame tests needed a clip that says which frame it is.** Each synthetic frame carries its own number as ten black or white cells, so the seek test reads the landed frame from a canvas, in Chromium and in WebKit.
+- **A schema shared across languages caught a real gap at once.** Validating the first real take table against the viewers' schema failed on colour stills, which have no clip. Stills are cost rows outside the contract, and the check now says so.
