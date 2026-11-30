@@ -63,6 +63,8 @@ export interface ClipsPart {
   items: { code: string; video: string; reference: string; group?: string }[];
   /** attention repeats (0.3): each alias is also an item, showing its original's clip beside its original's still */
   repeats?: Repeats;
+  /** a line per group, shown on each clip screen of that group; served, so it names no model */
+  captions?: Record<string, string>;
   /** stratified first block: the first block takes one clip from each group (docs/order.md) */
   first_block?: { stratify_by: "group" };
   /** grouped order (0.4): each group's clips back to back (docs/order.md, "Groups"); absent when off */

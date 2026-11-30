@@ -18,7 +18,7 @@ export function canonicalJson(v: unknown): string {
 type Wording = Pick<Study, "scales" | "questions"> & {
   parts: {
     baseline: { intro: string[] } | null;
-    clips: { intro: string[]; watch_note: string };
+    clips: { intro: string[]; watch_note: string; captions?: Record<string, string> };
   };
 };
 
@@ -42,6 +42,8 @@ export function instrumentText(s: Wording) {
       clips: s.parts.clips.intro,
       watch_note: s.parts.clips.watch_note,
     },
+    // hashed only when present, so a study without captions keeps the hash it had before they existed
+    ...(s.parts.clips.captions ? { captions: s.parts.clips.captions } : {}),
   };
 }
 

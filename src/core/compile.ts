@@ -113,6 +113,7 @@ export async function compile(c: StudyConfig, io: CompileIO): Promise<Compiled> 
       })(),
       ...(grouped ? { grouped: true as const } : {}),
       ...(c.parts.clips.first_block ? { first_block: c.parts.clips.first_block } : {}),
+      ...(c.parts.clips.captions ? { captions: c.parts.clips.captions } : {}),
       ...(rep
         ? {
             repeats: {

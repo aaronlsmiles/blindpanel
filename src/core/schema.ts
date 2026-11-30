@@ -112,6 +112,8 @@ export const StudyConfig = z
         grouped: z.boolean().optional(),
         /** the first block holds one seeded clip from each group (docs/order.md, "Stratified first block") */
         first_block: z.strictObject({ stratify_by: z.literal("group") }).optional(),
+        /** one line per group, shown on each of the group's clip screens; hashed with the wording */
+        captions: z.record(Id, Wording).optional(),
         /** attention repeats: clips shown a second time at fixed positions (0.3) */
         repeats: z
           .strictObject({
@@ -194,13 +196,19 @@ export const StudyConfig = z
     const grouped = c.parts.clips.grouped === true;
     const first = c.parts.clips.first_block;
     // a group is served in study.json only when the browser needs it
-    const groupUsed = grouped || !!first;
+    const captions = c.parts.clips.captions;
+    const groupUsed = grouped || !!first || !!captions;
     c.items.clips.forEach((x, i) => {
       if (grouped && x.group === undefined) err(["items", "clips", i, "group"], "a grouped study needs a group on every clip");
       else if (first && x.group === undefined) err(["items", "clips", i, "group"], "first_block needs a group on every clip");
       if (!groupUsed && x.group !== undefined)
         err(["items", "clips", i, "group"], "a group has no effect unless parts.clips.grouped is true");
     });
+    if (captions) {
+      const used = new Set(c.items.clips.map((x) => x.group).filter((g) => g !== undefined));
+      for (const g of used) if (!(g in captions)) err(["parts", "clips", "captions"], `group ${g} has no caption`);
+      for (const g of Object.keys(captions)) if (!used.has(g)) err(["parts", "clips", "captions", g], `no clip is in group ${g}`);
+    }
     if (first) {
       if (grouped) err(["parts", "clips", "first_block"], "first_block and grouped cannot be used together");
       if (c.parts.clips.repeats) err(["parts", "clips", "first_block"], "first_block takes no repeats");

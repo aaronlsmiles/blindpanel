@@ -275,6 +275,7 @@ export function mountSession(el: HTMLElement, study: Study, opts: SessionOptions
       );
     } else {
       const item = clipItem.get(s.code)!;
+      const caption = item.group !== undefined ? study.parts.clips.captions?.[item.group] : undefined;
       video = h("video", {
         src: item.video,
         muted: true,
@@ -296,6 +297,7 @@ export function mountSession(el: HTMLElement, study: Study, opts: SessionOptions
           h("figure", {}, video, h("figcaption", {}, study.parts.clips.video.loop ? "Clip (loops)" : "Clip")),
         ),
         h("p", { class: "bp-watch" }, rich(study.parts.clips.watch_note)),
+        caption ? h("p", { class: "bp-watch bp-caption" }, rich(caption)) : null,
         autoplay ? null : h("p", { class: "bp-note" }, "Autoplay is off (your system asks for reduced motion). Press play to watch."),
       );
     }
