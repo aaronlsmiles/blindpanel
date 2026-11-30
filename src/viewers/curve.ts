@@ -1,5 +1,7 @@
 // Scale and layout for the scrubber's curve. Pure, so the baseline, the ticks and the seek maths are testable.
 
+import { frameForTime } from "./clock.js";
+
 export interface Sample {
   t: number;
   v: number | null;
@@ -23,13 +25,16 @@ export interface Layout {
   y: (v: number) => number;
 }
 
-/** The chosen measure of each series point, in time order. `frame` falls back to the nearest frame at `fps`. */
-export function samplesOf(series: readonly Record<string, unknown>[], measure: string, fps: number): Sample[] {
+/**
+ * The chosen measure of each series point, in time order. A point's `t` is the authority: its
+ * `frame` here is the frame the played clip shows at that time, whatever frame number the original had.
+ */
+export function samplesOf(series: readonly Record<string, unknown>[], measure: string, fps: number, frames: number): Sample[] {
   return series
     .map((p) => ({
       t: Number(p.t),
       v: typeof p[measure] === "number" && Number.isFinite(p[measure]) ? (p[measure] as number) : null,
-      frame: typeof p.frame === "number" ? p.frame : Math.round(Number(p.t) * fps),
+      frame: frameForTime(Number(p.t), fps, frames),
     }))
     .filter((s) => Number.isFinite(s.t))
     .sort((a, b) => a.t - b.t);

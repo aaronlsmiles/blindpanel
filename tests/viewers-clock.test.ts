@@ -46,11 +46,17 @@ describe("the curve", () => {
   const series = [0, 6, 12, 18, 24].map((f, i) => ({ frame: f, t: f / 24, mid: [0.2, 0.3, null, 0.1, 0.25][i] }));
   const M = { l: 40, r: 10, t: 10, b: 20 };
 
+  test("a sample's frame comes from its time, so a re-timed copy still lines up", () => {
+    // frame 9 of a 30 fps original is at 0.3 s: frame 7 of the 24 fps page copy
+    expect(samplesOf([{ frame: 9, t: 0.3, mid: 1 }], "mid", 24, 121)[0].frame).toBe(7);
+    expect(samplesOf([{ frame: 9, t: 99, mid: 1 }], "mid", 24, 121)[0].frame).toBe(120);
+  });
+
   test("takes the chosen measure, with nulls kept as gaps", () => {
-    const s = samplesOf(series, "mid", 24);
+    const s = samplesOf(series, "mid", 24, 121);
     expect(s.map((x) => x.v)).toEqual([0.2, 0.3, null, 0.1, 0.25]);
-    expect(samplesOf([{ t: 0.5, mid: 1 }], "mid", 24)[0].frame).toBe(12);
-    expect(samplesOf(series, "other", 24).every((x) => x.v === null)).toBe(true);
+    expect(samplesOf([{ t: 0.5, mid: 1 }], "mid", 24, 121)[0].frame).toBe(12);
+    expect(samplesOf(series, "other", 24, 121).every((x) => x.v === null)).toBe(true);
   });
 
   test("the value axis starts at zero and ends on a tick", () => {
@@ -63,7 +69,7 @@ describe("the curve", () => {
   });
 
   test("time maps to x across the plot area, and back", () => {
-    const L = layoutOf(samplesOf(series, "mid", 24), 5, 400, 120, M);
+    const L = layoutOf(samplesOf(series, "mid", 24, 121), 5, 400, 120, M);
     expect(L.x(0)).toBe(40);
     expect(L.x(5)).toBe(390);
     expect(L.x(99)).toBe(390);
@@ -77,20 +83,20 @@ describe("the curve", () => {
   });
 
   test("the baseline is frame 0's level", () => {
-    expect(baselineOf(samplesOf(series, "mid", 24))).toBe(0.2);
-    expect(baselineOf(samplesOf([{ t: 0, mid: null }, { t: 1, mid: 0.4 }], "mid", 24))).toBe(0.4);
+    expect(baselineOf(samplesOf(series, "mid", 24, 121))).toBe(0.2);
+    expect(baselineOf(samplesOf([{ t: 0, mid: null }, { t: 1, mid: 0.4 }], "mid", 24, 121))).toBe(0.4);
     expect(baselineOf([])).toBeNull();
   });
 
   test("the path lifts the pen over a gap", () => {
-    const s = samplesOf(series, "mid", 24);
+    const s = samplesOf(series, "mid", 24, 121);
     const d = pathOf(s, layoutOf(s, 1, 400, 120, M));
     expect(d.match(/M/g)).toHaveLength(2);
     expect(d.match(/L/g)).toHaveLength(2);
   });
 
   test("the nearest sample, and stepping from one sample to the next", () => {
-    const s = samplesOf(series, "mid", 24);
+    const s = samplesOf(series, "mid", 24, 121);
     expect(sampleAt(s, 0.26)?.frame).toBe(6);
     expect(sampleAt(s, 0.5)?.frame).toBe(6); // frame 12 has no value, so the nearest valued sample answers
     expect(stepSample(s, 6, 1)?.frame).toBe(12);
