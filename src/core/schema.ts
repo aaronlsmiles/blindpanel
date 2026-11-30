@@ -100,6 +100,8 @@ export const StudyConfig = z
         clip_seconds: z.number().positive().max(600),
         session_size: z.int().min(1),
         extend: z.boolean().prefault(false),
+        /** with extend: serve the rest of the order in blocks of this many clips, each ending in its own end screen */
+        extend_size: z.int().min(1).optional(),
         video: z
           .strictObject({
             loop: z.boolean().prefault(true),
@@ -184,6 +186,8 @@ export const StudyConfig = z
     c.items.clips.forEach((x, i) => {
       if (!panels.includes(x.reference)) err(["items", "clips", i, "reference"], `no panel named ${x.reference}`);
     });
+    if (c.parts.clips.extend_size !== undefined && !c.parts.clips.extend)
+      err(["parts", "clips", "extend_size"], "extend_size needs extend: true");
     const rep = c.parts.clips.repeats;
     const grouped = c.parts.clips.grouped === true;
     c.items.clips.forEach((x, i) => {

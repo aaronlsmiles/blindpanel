@@ -108,7 +108,10 @@ export async function participantOrder(study: Study, participant: string): Promi
   const ref = new Map(part.items.map((i) => [i.code, i.reference]));
   const n = Math.min(part.session_size, clips.length);
   const groups = [clips.slice(0, n)];
-  if (part.extend && n < clips.length) groups.push(clips.slice(n));
+  if (part.extend && n < clips.length) {
+    const size = part.extend_size ?? clips.length - n;
+    for (let at = n; at < clips.length; at += size) groups.push(clips.slice(at, at + size));
+  }
   const asked = new Set<string>();
   const blocks = groups.map((g) => {
     const want = new Set(g.map((c) => ref.get(c)));

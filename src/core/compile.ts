@@ -94,6 +94,7 @@ export async function compile(c: StudyConfig, io: CompileIO): Promise<Compiled> 
       clip_seconds: c.parts.clips.clip_seconds,
       session_size: c.parts.clips.session_size,
       extend: c.parts.clips.extend,
+      ...(c.parts.clips.extend_size !== undefined ? { extend_size: c.parts.clips.extend_size } : {}),
       video: { loop: c.parts.clips.video.loop, muted: true, autoplay: c.parts.clips.video.autoplay },
       items: (() => {
         const originals = c.items.clips.map((x) => ({

@@ -218,6 +218,11 @@
               "default": false,
               "type": "boolean"
             },
+            "extend_size": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
             "video": {
               "default": {},
               "type": "object",

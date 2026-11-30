@@ -56,6 +56,8 @@ export interface ClipsPart {
   clip_seconds: number;
   session_size: number;
   extend: boolean;
+  /** blocks after the first hold this many clips (the last may hold fewer); absent: the rest is one block */
+  extend_size?: number;
   video: { loop: boolean; muted: true; autoplay: "unless_reduced_motion" | "never" };
   /** `group` only in a grouped study (0.4); it is served, so it must name nothing the reveal hides */
   items: { code: string; video: string; reference: string; group?: string }[];
