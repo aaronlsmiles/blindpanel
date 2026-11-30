@@ -110,6 +110,19 @@ describe("practice: compile", () => {
   });
 });
 
+describe("practice: the reference panel's file is inside the lock", () => {
+  const PANEL = "cd".repeat(32);
+  const hash = async (practice: boolean, panelSha: string) =>
+    (await kitStudy(G, (c) => {
+      if (practice) withPractice(c);
+      c.items.panels[0].sha256 = panelSha;
+    })).lock.text_sha256;
+  test("changing a practice item's panel changes the hash; without practice the panel is not wording", async () => {
+    expect(await hash(true, PANEL)).not.toBe(await hash(true, "ef".repeat(32)));
+    expect(await hash(false, PANEL)).toBe(await hash(false, "ef".repeat(32)));
+  });
+});
+
 describe("practice: the server", () => {
   test("a payload carrying a practice code is refused with 400", async () => {
     const { study } = await kitStudy(G, (c) => withPractice(c, two));

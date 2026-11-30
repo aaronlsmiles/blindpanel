@@ -153,7 +153,12 @@ export async function compile(c: StudyConfig, io: CompileIO): Promise<Compiled> 
       parts: {
         ...parts,
         practice: c.parts.practice
-          ? { intro: c.parts.practice.intro, items: practice.map((x) => ({ sha256: x.sha256, ...(x.group !== undefined ? { group: x.group } : {}) })) }
+          ? { intro: c.parts.practice.intro, items: practice.map((x) => ({
+              sha256: x.sha256,
+              ...(x.group !== undefined ? { group: x.group } : {}),
+              panel_sha256: c.items.panels.find((p) => p.id === x.reference)?.sha256,
+            })),
+          }
           : undefined,
       },
     }),
