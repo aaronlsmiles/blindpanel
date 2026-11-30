@@ -71,13 +71,14 @@ export function mountResults(el: HTMLElement, o: ResultsOptions): ResultsControl
         ? "All your answers to this question were the same, so agreement can't be measured."
         : "Too few answers to measure agreement.";
     }
+    if (l.single_reference) return `Your ρ with the reference rater is ${f2(l.rho_you)}, over ${l.n} clips (1 is the same order, 0 none, −1 the opposite).`;
     const tail = `(your ρ ${f2(l.rho_you)}; the raters' range from ${f2(Math.min(...l.rater_rhos.map((r) => r.rho ?? 1)))} to ${f2(Math.max(...l.rater_rhos.map((r) => r.rho ?? -1)))})`;
     if (l.beats === l.of) return `You agree with the panel's average more closely than every one of its ${l.of} raters does ${tail}.`;
     if (l.beats === 0) return `You agree with the panel's average less closely than all ${l.of} of its raters do ${tail}.`;
     return `You agree with the panel's average more closely than ${l.beats} of its ${l.of} raters do ${tail}.`;
   }
 
-  function strip(q: Question, panel: (number | null)[][], raters: string[], yours: (number | null)[]) {
+  function strip(q: Question, panel: (number | null)[][], raters: string[], yours: (number | null)[], single = false) {
     const rows = seen.filter((code) => own.has(code)).map((code) => {
       const j = codes.indexOf(code);
       const vals = panel.map((r) => r[j]);
@@ -86,7 +87,9 @@ export function mountResults(el: HTMLElement, o: ResultsOptions): ResultsControl
       const track = h("div", {
         class: "bp-track",
         role: "img",
-        "aria-label": `You ${me ?? "no answer"}; panel mean ${mean === null ? "n/a" : mean.toFixed(1)}; raters ${vals.map((v) => v ?? "–").join(", ")}`,
+        "aria-label": single
+          ? `You ${me ?? "no answer"}; the reference rater ${vals[0] ?? "no answer"}`
+          : `You ${me ?? "no answer"}; panel mean ${mean === null ? "n/a" : mean.toFixed(1)}; raters ${vals.map((v) => v ?? "–").join(", ")}`,
       });
       for (let v = 1; v <= 5; v++) track.append(h("span", { class: "bp-tick", style: `left:${((v - 1) / 4) * 100}%` }));
       // raters who gave the same score sit side by side under the line, three to a row
@@ -108,7 +111,7 @@ export function mountResults(el: HTMLElement, o: ResultsOptions): ResultsControl
           }),
         );
       });
-      if (mean !== null) track.append(h("span", { class: "bp-mean", style: `left:${((mean - 1) / 4) * 100}%` }));
+      if (mean !== null && !single) track.append(h("span", { class: "bp-mean", style: `left:${((mean - 1) / 4) * 100}%` }));
       if (finite(me)) track.append(h("span", { class: "bp-you", style: `left:${((me - 1) / 4) * 100}%` }));
       const r = reveal.items[code];
       return h(
@@ -127,8 +130,8 @@ export function mountResults(el: HTMLElement, o: ResultsOptions): ResultsControl
         "figcaption",
         { class: "bp-legend-row" },
         h("span", { class: "bp-legend-key" }, h("span", { class: "bp-key-you" }), " you"),
-        h("span", { class: "bp-legend-key" }, h("span", { class: "bp-key-dot" }), " a panel rater"),
-        h("span", { class: "bp-legend-key" }, h("span", { class: "bp-key-mean" }), " panel mean"),
+        h("span", { class: "bp-legend-key" }, h("span", { class: "bp-key-dot" }), single ? " the reference rater" : " a panel rater"),
+        single ? null : h("span", { class: "bp-legend-key" }, h("span", { class: "bp-key-mean" }), " panel mean"),
         h("span", { class: "bp-key-scale" }, `Scale: ${study.scales[q.scale].labels[0].replace(/\*\*/g, "")} (1) to ${study.scales[q.scale].labels[4].replace(/\*\*/g, "")} (5)`),
       ),
     );
@@ -194,11 +197,12 @@ export function mountResults(el: HTMLElement, o: ResultsOptions): ResultsControl
       h("p", { class: "bp-headline", "data-bp": "headline" }, headline(l)),
     ];
     const facts: string[] = [];
+    const one = !!l.single_reference;
     if (l.bias !== null) {
       facts.push(
         Math.abs(l.bias) < 0.05
-          ? "On average your scores sit right at the panel's."
-          : `On average you scored ${Math.abs(l.bias).toFixed(1)} points ${l.bias > 0 ? "higher (more lenient)" : "lower (stricter)"} than the panel's mean, and ${l.mae!.toFixed(1)} points away from it per clip.`,
+          ? `On average your scores sit right at ${one ? "the reference rater's" : "the panel's"}.`
+          : `On average you scored ${Math.abs(l.bias).toFixed(1)} points ${l.bias > 0 ? "higher (more lenient)" : "lower (stricter)"} than ${one ? "the reference rater's" : "the panel's mean"}, and ${l.mae!.toFixed(1)} points away from it per clip.`,
       );
     }
     if (l.alpha_panel !== null && l.alpha_with_you !== null)
@@ -217,8 +221,8 @@ export function mountResults(el: HTMLElement, o: ResultsOptions): ResultsControl
         );
     }
     items.push(...facts.map((t) => h("p", {}, t)));
-    items.push(strip(q, keep.map(([, i]) => panel[i]), keep.map(([r]) => r), yours));
-    items.push(h("div", { class: "bp-tables" }, raterTable(l), metricTable(l)));
+    items.push(strip(q, keep.map(([, i]) => panel[i]), keep.map(([r]) => r), yours, one));
+    items.push(h("div", { class: "bp-tables" }, one ? null : raterTable(l), metricTable(l)));
     const cav = caveatText(l, l.alpha_panel);
     if (cav.length) items.push(h("ul", { class: "bp-caveats" }, ...cav.map((c) => h("li", {}, c))));
     put(sec, ...items);

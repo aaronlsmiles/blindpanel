@@ -30,6 +30,8 @@ export interface Landing {
   bias: number | null;
   alpha_panel: number | null;
   alpha_with_you: number | null;
+  /** set when the panel is one rater: rho_you is you against that rater, and no panel statistic exists */
+  single_reference?: true;
   metrics: {
     id: string;
     label: string;
@@ -49,10 +51,14 @@ export function landing(inp: LandingInput, question?: string): Landing {
   const col = (row: Maybe[]) => items.map((j) => row[j]);
   const meanWithout = (skip: number) => items.map((j) => nanmean(panel.filter((_, k) => k !== skip).map((r) => r[j])));
   const loo = panel.map((_, k) => meanWithout(k));
+  // with one rater the mean of "the others" is empty: compare with that rater directly
+  const single = panel.length === 1;
 
   const yours = loo.map((m) => spearmanPairs(you, m).rho).filter((r): r is number => r !== null);
-  const rho_you = yours.length ? yours.reduce((a, b) => a + b, 0) / yours.length : null;
-  const rater_rhos = keep.map(([rater], k) => ({ rater, rho: spearmanPairs(col(panel[k]), loo[k]).rho }));
+  const rho_you = single
+    ? spearmanPairs(you, col(panel[0])).rho
+    : yours.length ? yours.reduce((a, b) => a + b, 0) / yours.length : null;
+  const rater_rhos = single ? [] : keep.map(([rater], k) => ({ rater, rho: spearmanPairs(col(panel[k]), loo[k]).rho }));
   const beats = rho_you === null ? 0 : rater_rhos.filter((r) => r.rho !== null && rho_you > r.rho).length;
 
   const means = items.map((j) => nanmean(panel.map((r) => r[j])));
@@ -85,8 +91,9 @@ export function landing(inp: LandingInput, question?: string): Landing {
     of: keep.length,
     mae,
     bias,
-    alpha_panel: krippendorffOrdinal(sub),
-    alpha_with_you: krippendorffOrdinal([...sub, you]),
+    alpha_panel: single ? null : krippendorffOrdinal(sub),
+    alpha_with_you: single ? null : krippendorffOrdinal([...sub, you]),
+    ...(single ? { single_reference: true as const } : {}),
     metrics,
     caveats,
   };
