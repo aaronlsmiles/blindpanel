@@ -112,7 +112,7 @@ describe("first block: compile and order", () => {
       for (const c of (await participantOrder(study, `u-${n}`)).blocks[0].clips) hits.set(c, (hits.get(c) ?? 0) + 1);
     for (const it of study.parts.clips.items) {
       const size = study.parts.clips.items.filter((x) => x.group === g.get(it.code)).length;
-      // the tolerance is about four standard deviations of a share near 1/12 at this N
+      // 0.02 is about 4.6 standard deviations of a share for a group of 12 at this N, and 3.4 for a group of 6
       expect(Math.abs((hits.get(it.code) ?? 0) / N - 1 / size), it.code).toBeLessThan(0.02);
     }
   });
