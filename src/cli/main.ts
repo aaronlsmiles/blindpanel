@@ -2,7 +2,7 @@ import { cpSync, existsSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { exportRows, openStore, report } from "./data.js";
-import { serve } from "./dev.js";
+import { devBanner, serve } from "./dev.js";
 import { loadStudy, lockPath, readLock, UsageError } from "./load.js";
 import { buildSite, DIST } from "./site.js";
 import { verify } from "./verify.js";
@@ -12,8 +12,9 @@ const HELP = `blindpanel <command> [study.yaml] [options]
   init <dir>                      copy the synthetic example into <dir> to start a study
   validate <study.yaml>           check the config against the schema
   build <study.yaml> [--out dir]  write the standalone site (default .blindpanel/build/<id>)
-  dev <study.yaml> [--port 5173] [--store memory|file]
-                                  build, then serve it with /api/submit and /api/tally
+  dev <study.yaml> [--port 5173] [--store memory|file] [--lan]
+                                  build, then serve it with /api/submit and /api/tally;
+                                  --lan also serves it on this Wi-Fi, to rate from your phone
   verify <study.yaml> [--dist dir] [--media] [--instrument page.html]
                                   blinding scan, wording lock, orders, media
   lock <study.yaml> [--force]     record the wording's hash in study.lock.json
@@ -31,7 +32,8 @@ export async function main(argv: string[]): Promise<number> {
       out: { type: "string" },
       dist: { type: "string" },
       port: { type: "string", default: "5173" },
-      host: { type: "string", default: "127.0.0.1" },
+      host: { type: "string" },
+      lan: { type: "boolean", default: false },
       store: { type: "string" },
       data: { type: "string" },
       media: { type: "boolean", default: false },
@@ -92,11 +94,13 @@ export async function main(argv: string[]): Promise<number> {
       return failed ? 1 : 0;
     }
     case "dev": {
+      // --lan binds its own addresses next to localhost; a --host beside it could overlap them
+      if (o.lan && o.host !== undefined) throw new UsageError("--lan serves on localhost and this machine's private network addresses; leave out --host");
       const l = await need();
       const out = buildSite(l, buildDir(l.study.id));
       const store = o.store === "file" ? "file" : "memory";
-      const { url } = await serve(l, out, { port: Number(o.port), host: o.host!, store, dataDir: o.data });
-      console.log(`blindpanel dev: ${l.study.title}\n  ${url}\n  store: ${store}${store === "file" ? ` (${o.data ?? ".blindpanel/data"})` : " (forgotten on exit)"}\n  Ctrl+C to stop`);
+      const s = await serve(l, out, { port: Number(o.port), host: o.host ?? "127.0.0.1", store, dataDir: o.data, lan: o.lan });
+      console.log(devBanner(l.study.title, s, store, o.data));
       return new Promise<number>(() => {});
     }
     case "export": {
