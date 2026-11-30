@@ -147,6 +147,8 @@ Without `extend_size`, extending offers the rest of the order as one block, as b
 
 A caption is one line of wording, shown on each clip screen (and practice screen) of its group, below the watch note, with `**bold**` as elsewhere. It is inside the instrument lock, hashed as a map: changing a caption fails `blindpanel verify` until `instrument` is bumped and `blindpanel lock` is run. A study without captions hashes as before.
 
+`first_block` and `extend_size` are order design, like `grouped` and `repeats`: they are not wording, so they are outside the instrument hash and changing them does not fail `verify` against the lock. A registered study should therefore also record the sha256 of its built `study.json`, which carries them.
+
 ### Practice
 
 ```yaml

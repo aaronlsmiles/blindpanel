@@ -10,6 +10,9 @@
 - `parts.clips.captions`: one line per group, shown on each clip and practice screen of that group, hashed in the lock as a map (only when present). Every group in use needs a caption and every caption a group.
 - docs/config.md and docs/blinding.md: the new keys, their refusals, what is served, and where an open-data sentence goes (`parts.clips.intro` and `privacy`; no new key).
 - `examples/rating-kit`: a small CC0 study that uses every key above, with unit and Chromium end-to-end tests. A test pins the wording hash of a locked instrument-2 bench study.
+- Block rule published: `blocks()` in `scripts/order_ref.py` with vectors, `splitBlocks` in TS, and a `verify` check that every drawn order's blocks are `session_size`, then the rest or `extend_size` each.
+- `study.json` carries `single_reference: true` only when the reference panel is one rater (a panel of several leaves it as before), so the page can word its copy for "the reference rater" (end screen, crowd line, "About the reference rater"); its ρ counts the clips both rated. Without `extend_size`, a panel of several keeps the old end-screen line.
+- Keys pressed in practice no longer set `delivery.keyboard`. A practice item's reference panel `sha256` is inside the lock with the practice entry.
 - Regenerated `schema/study.schema.json`.
 
 - `blindpanel dev --lan` (off by default), for rating a sitting on a phone on the same Wi-Fi. The server also listens on each of the computer's private IPv4 addresses (RFC 1918; never `0.0.0.0`). It prints each LAN URL with a warning that anyone on the network can open the page, and accepts submissions whose `Origin` is that address and port. Every other origin is still refused, including a DNS-rebinding site on the same port: the allowlist holds IP literals, not "Origin equals Host". It refuses to start without a private address, or with `--host` beside it. Without the flag, the addresses served, the origins accepted and the output are unchanged.
