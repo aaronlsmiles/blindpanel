@@ -1,3 +1,4 @@
+import { randomUuid } from "../core/session-id.js";
 import type { Reveal, Study } from "../core/types.js";
 import type { Tally } from "../server/stores/types.js";
 import { h } from "./dom.js";
@@ -45,7 +46,7 @@ export async function bootStandalone(el: HTMLElement, base = "./") {
       },
       // after an opt-in, a random key reaches the function past the edge cache
       loadTally: async ({ fresh }) => {
-        const r = await fetch(url(study.endpoints.tally) + (fresh ? `?fresh=${crypto.randomUUID()}` : ""));
+        const r = await fetch(url(study.endpoints.tally) + (fresh ? `?fresh=${randomUuid()}` : ""));
         if (!r.ok) throw new Error(String(r.status));
         return (await r.json()) as Tally;
       },

@@ -2,9 +2,13 @@
 // xoshiro128**, which drives a Fisher-Yates shuffle. scripts/order_ref.py is
 // the reference implementation; tests check this file against its vectors.
 
+import { sha256Js } from "./sha256.js";
+
 export async function sha256(text: string): Promise<Uint8Array> {
   const data = new TextEncoder().encode(text);
-  return new Uint8Array(await globalThis.crypto.subtle.digest("SHA-256", data));
+  // crypto.subtle is missing outside secure contexts (a phone on http://<LAN address>); same digest either way
+  const subtle = globalThis.crypto?.subtle;
+  return subtle ? new Uint8Array(await subtle.digest("SHA-256", data)) : sha256Js(data);
 }
 
 export async function sha256Hex(text: string): Promise<string> {

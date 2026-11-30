@@ -1,5 +1,6 @@
 import { participantOrder, type ParticipantOrder } from "../core/order.js";
 import { buildSubmission } from "../core/payload.js";
+import { randomUuid } from "../core/session-id.js";
 import { isChoice, keyValue, scaleMax, valueKey } from "../core/scale.js";
 import { plainText } from "../core/text.js";
 import type { Question, Study, Submission } from "../core/types.js";
@@ -86,7 +87,7 @@ export function mountSession(el: HTMLElement, study: Study, opts: SessionOptions
   // a host's session resumes only its own progress: another participant in this browser starts fresh
   const saved = loaded && (!opts.session || loaded.session === opts.session) ? loaded : null;
   const state: Saved = saved ?? {
-    session: opts.session ?? globalThis.crypto.randomUUID(),
+    session: opts.session ?? randomUuid(),
     step: 0,
     blocks: 1,
     answers: { baseline: {}, clips: {} },
