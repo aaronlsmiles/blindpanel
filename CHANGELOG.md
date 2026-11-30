@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.0 (2026-11-30)
 
 - Viewers: `blindpanel/viewers` (JS), `blindpanel/viewers/style.css` and `blindpanel/viewers/schema`. Two framework-free custom elements in the light DOM, styled in `@layer blindpanel` through the `--bp-*` tokens: `<bp-clip-compare>` (a clip beside its source panels, or two clips on one clock in time, with per-clip fps and frame count; play, frame step, speed, "play both from the start"; credits and the original's link; an author's caption kept) and `<bp-scrubber for="id">` (a curve of a per-frame measure with frame 0's baseline, a break marker, click, drag and keyboard seeking as a slider, a text table, an honest empty state). They couple by events only (`bp-take`, `bp-timeupdate`, `bp-seek`). One input path, a `src` holding a take JSON URL, with a shared fetch cache and `loadTake`, `loadTakesIndex`. Server-rendered `<video controls>`, image and caption inside the element still work without JavaScript and are upgraded. `preload="none"`, a poster, reserved size and an off-screen pause; no autoplay unless asked, never under reduced motion. See docs/viewers.md.
 - The take format 1 (`src/viewers/take.ts`) with a generated `schema/take.schema.json` (`npm run schema` now writes both schemas). The page bundle imports no package: a hand-written reader checks the take, and a test keeps it in step with the zod schema.
