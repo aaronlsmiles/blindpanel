@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.4.0 (2026-11-30)
+## Unreleased
 
 - `parts.clips.extend_size`: with `extend: true`, the rest of the order is served in blocks of this many clips (the last may be shorter), each with its own end screen offering "See where you land" (submits the finished blocks) or "Rate N more". Without it, the rest is one block, as before. The end-screen line about the panel now reads "The reference panel rated all N. You can rate more first if you like." (docs/order.md, "Sessions and blocks").
 - "Where you land" with one reference rater: `landing()` returns ρ against that rater directly (`single_reference: true`, no leave-one-out rater rhos, no panel α), and the results page calls them "the reference rater", with no rater table, panel α or "each rater against the others". Multi-rater panels are unchanged.
@@ -14,6 +14,8 @@
 - `study.json` carries `single_reference: true` only when the reference panel is one rater (a panel of several leaves it as before), so the page can word its copy for "the reference rater" (end screen, crowd line, "About the reference rater"); its ρ counts the clips both rated. Without `extend_size`, a panel of several keeps the old end-screen line.
 - Keys pressed in practice no longer set `delivery.keyboard`. A practice item's reference panel `sha256` is inside the lock with the practice entry.
 - Regenerated `schema/study.schema.json`.
+
+## 0.4.0 (2026-11-30)
 
 - `blindpanel dev --lan` (off by default), for rating a sitting on a phone on the same Wi-Fi. The server also listens on each of the computer's private IPv4 addresses (RFC 1918; never `0.0.0.0`). It prints each LAN URL with a warning that anyone on the network can open the page, and accepts submissions whose `Origin` is that address and port. Every other origin is still refused, including a DNS-rebinding site on the same port: the allowlist holds IP literals, not "Origin equals Host". It refuses to start without a private address, or with `--host` beside it. Without the flag, the addresses served, the origins accepted and the output are unchanged.
 - Fix: the page could not start outside a secure context. Browsers give `crypto.subtle` and `crypto.randomUUID` only to HTTPS and localhost pages, so on `http://<LAN address>` the session threw before its intro. `sha256` now falls back to a plain-JS SHA-256 (the same digest, so the same orders), and the session id to a v4 UUID from `getRandomValues`. Where both APIs exist, the page calls them as before.
