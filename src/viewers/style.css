@@ -1,0 +1,243 @@
+/* blindpanel viewers: <bp-clip-compare> and <bp-scrubber>. One cascade layer, so a host's unlayered
+   rules win without !important. Themed through the same --bp-* tokens as the rating page; the
+   fallbacks here are the default theme, so the viewers also work on a page with no .bp wrapper. */
+@layer blindpanel {
+  :where(bp-clip-compare, bp-scrubber) {
+    --bpv-paper: var(--bp-paper, #ecebe7);
+    --bpv-ground: var(--bp-ground, #e2e2de);
+    --bpv-raised: var(--bp-raised, #d3d3ce);
+    --bpv-ink: var(--bp-ink, #1c1915);
+    --bpv-muted: var(--bp-muted, #574e44);
+    --bpv-faint: var(--bp-faint, #6b6359);
+    --bpv-line: var(--bp-line, #cfcec7);
+    --bpv-control: var(--bp-control, #8a857c);
+    --bpv-accent: var(--bp-accent-line, #9a6a12);
+    --bpv-radius: var(--bp-radius, 0);
+    --bpv-gap: var(--bp-gap, 12px);
+
+    display: block;
+    color: var(--bpv-ink);
+    font: inherit;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) :where(bp-clip-compare, bp-scrubber) {
+      --bpv-paper: var(--bp-paper, #23201c);
+      --bpv-ground: var(--bp-ground, #1c1915);
+      --bpv-raised: var(--bp-raised, #2c2924);
+      --bpv-ink: var(--bp-ink, #ecebe6);
+      --bpv-muted: var(--bp-muted, #b3aa9e);
+      --bpv-faint: var(--bp-faint, #9c9488);
+      --bpv-line: var(--bp-line, #37332d);
+      --bpv-control: var(--bp-control, #6e675d);
+      --bpv-accent: var(--bp-accent-line, #d6a43c);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] :where(bp-clip-compare, bp-scrubber) {
+    --bpv-paper: var(--bp-paper, #23201c);
+    --bpv-ground: var(--bp-ground, #1c1915);
+    --bpv-raised: var(--bp-raised, #2c2924);
+    --bpv-ink: var(--bp-ink, #ecebe6);
+    --bpv-muted: var(--bp-muted, #b3aa9e);
+    --bpv-faint: var(--bp-faint, #9c9488);
+    --bpv-line: var(--bp-line, #37332d);
+    --bpv-control: var(--bp-control, #6e675d);
+    --bpv-accent: var(--bp-accent-line, #d6a43c);
+    color-scheme: dark;
+  }
+
+  :where(bp-clip-compare, bp-scrubber) *,
+  :where(bp-clip-compare, bp-scrubber) *::before,
+  :where(bp-clip-compare, bp-scrubber) *::after {
+    box-sizing: border-box;
+  }
+  :where(bp-clip-compare, bp-scrubber) :focus-visible {
+    outline: 3px solid var(--bpv-accent);
+    outline-offset: 2px;
+  }
+
+  /* media: the space is reserved from width/height, the take's size or --bpv-ratio, so nothing jumps when a clip loads */
+  bp-clip-compare video,
+  bp-clip-compare img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: 100%;
+    background: var(--bpv-ground);
+    object-fit: contain;
+  }
+  bp-clip-compare video:not([width]):not([height]) {
+    aspect-ratio: var(--bpv-ratio, 16 / 9);
+  }
+  bp-clip-compare img:not([width]):not([height]) {
+    aspect-ratio: auto var(--bpv-ratio, 16 / 9);
+  }
+  bp-clip-compare figure {
+    margin: 0;
+    min-width: 0;
+  }
+  .bpv-media {
+    display: grid;
+    gap: var(--bpv-gap);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    align-items: start;
+  }
+  .bpv-panel {
+    display: grid;
+    gap: var(--bpv-gap);
+  }
+
+  .bpv-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-block: var(--bpv-gap) 0;
+  }
+  .bpv-speeds {
+    display: inline-flex;
+    gap: 4px;
+  }
+  .bpv-btn {
+    font: inherit;
+    font-size: 0.875rem;
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+    padding: 0 0.75rem;
+    color: var(--bpv-ink);
+    background: transparent;
+    border: 1px solid var(--bpv-control);
+    border-radius: var(--bpv-radius);
+    cursor: pointer;
+  }
+  .bpv-btn[aria-pressed="true"] {
+    color: var(--bpv-paper);
+    background: var(--bpv-ink);
+    border-color: var(--bpv-ink);
+  }
+  @media (hover: hover) {
+    .bpv-btn:hover:not([aria-pressed="true"]) {
+      background: var(--bpv-raised);
+    }
+  }
+  .bpv-readout {
+    margin-inline-start: auto;
+    font-size: 0.875rem;
+    color: var(--bpv-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .bpv-credit,
+  .bpv-caption,
+  bp-clip-compare figcaption {
+    margin: 8px 0 0;
+    font-size: 0.875rem;
+    overflow-wrap: anywhere;
+  }
+  .bpv-credit {
+    color: var(--bpv-muted);
+  }
+  .bpv-credit a {
+    color: inherit;
+    text-underline-offset: 0.15em;
+  }
+  .bpv-credit-line {
+    display: block;
+  }
+  .bpv-error {
+    margin: 8px 0 0;
+    padding: 8px 12px;
+    border: 1px dashed var(--bpv-control);
+    font-size: 0.875rem;
+    color: var(--bpv-muted);
+  }
+
+  /* scrubber */
+  .bpv-curve {
+    position: relative;
+    height: 8rem;
+    border: 1px solid var(--bpv-line);
+    cursor: ew-resize;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .bpv-svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .bpv-svg text {
+    font: inherit;
+    font-size: 11px;
+    fill: var(--bpv-faint);
+  }
+  .bpv-grid {
+    stroke: var(--bpv-line);
+    stroke-width: 1;
+  }
+  .bpv-curve-line {
+    fill: none;
+    stroke: var(--bpv-ink);
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+  }
+  .bpv-base {
+    stroke: var(--bpv-faint);
+    stroke-width: 1;
+    stroke-dasharray: 4 3;
+  }
+  .bpv-playhead {
+    stroke: var(--bpv-accent);
+    stroke-width: 2;
+  }
+  .bpv-mark {
+    fill: var(--bpv-accent);
+  }
+  .bpv-mark-line {
+    stroke: var(--bpv-accent);
+    stroke-width: 1;
+  }
+  .bpv-svg text.bpv-mark-label {
+    fill: var(--bpv-ink);
+  }
+  .bpv-empty {
+    display: grid;
+    place-content: center;
+    min-height: 8rem;
+    padding: 12px;
+    border: 1px dashed var(--bpv-control);
+    text-align: center;
+    font-size: 0.875rem;
+    color: var(--bpv-muted);
+  }
+  .bpv-details {
+    margin-top: 8px;
+    font-size: 0.875rem;
+  }
+  .bpv-details summary {
+    cursor: pointer;
+    min-height: 1.5rem;
+  }
+  .bpv-table-scroll {
+    max-height: 14rem;
+    overflow: auto;
+    margin-top: 8px;
+    border: 1px solid var(--bpv-line);
+  }
+  .bpv-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+  .bpv-table th,
+  .bpv-table td {
+    padding: 4px 8px;
+    text-align: right;
+    border-bottom: 1px solid var(--bpv-line);
+  }
+  .bpv-table th {
+    font-weight: 600;
+  }
+}
