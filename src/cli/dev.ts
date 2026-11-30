@@ -91,7 +91,7 @@ async function send(res: ServerResponse, r: Response) {
   res.end(Buffer.from(await r.arrayBuffer()));
 }
 
-function serveFile(root: string, req: IncomingMessage, res: ServerResponse) {
+export function serveFile(root: string, req: IncomingMessage, res: ServerResponse) {
   const path = decodeURIComponent(new URL(req.url ?? "/", "http://x").pathname);
   const rel = normalize(path === "/" ? "/index.html" : path).replace(/^(\.\.[/\\])+/, "");
   const file = join(root, rel);

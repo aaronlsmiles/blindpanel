@@ -112,6 +112,14 @@ describe("<bp-scrubber>", () => {
     expect(cx).toBe(px);
   });
 
+  test("a break label that is too long for the plot is cut, and one near the right edge flips to the marker's left", async () => {
+    const { scrubber } = await mount(`break-frame="110" break-label="${"long ".repeat(60)}"`);
+    const label = scrubber.querySelector(".bpv-mark-label")!;
+    expect(label.textContent!.length).toBeLessThanOrEqual(98);
+    expect(label.textContent!.endsWith("…")).toBe(true);
+    expect(label.getAttribute("text-anchor")).toBe("end");
+  });
+
   test("a text table carries the same series", async () => {
     const { scrubber } = await mount();
     const rows = [...scrubber.querySelectorAll("details tbody tr")].map((r) => [...r.children].map((c) => c.textContent));

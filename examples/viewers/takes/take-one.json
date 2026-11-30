@@ -1,0 +1,31 @@
+{
+  "format": 1,
+  "take_id": "syn-one",
+  "engine": "synthetic",
+  "model": "ffmpeg",
+  "round": "r0",
+  "shot": "S5",
+  "look": "default",
+  "route": null,
+  "length_s": 0.0417,
+  "fps": 24,
+  "frames": 1,
+  "parent_id": null,
+  "keep": null,
+  "mid0": 0.2487,
+  "mid_last": 0.2487,
+  "clip_url": "../media/clip-one.mp4",
+  "drawing_url": [
+    "../media/panel-start.png",
+    "../media/panel-end.png"
+  ],
+  "poster_url": "../media/poster-one.png",
+  "width": 160,
+  "height": 90,
+  "credit": "Synthetic clip, CC0",
+  "credit_note": "A credit note that runs on well past a line, to see where it wraps. A credit note that runs on well past a line, to see where it wraps. A credit note that runs on well past a line, to see where it wraps. A credit note that runs on well past a line, to see where it wraps. A credit note that runs on well past a line, to see where it wraps. A credit note that runs on well past a line, to see where it wraps. Averyveryveryverylongwordwithnospacesinitatallthatmustnotpushthepageoutsideitscolumn.",
+  "original_url": "../media/clip-one.mp4",
+  "caption": "One frame, and no per-frame measure.",
+  "staged_frames": 1,
+  "series": null
+}

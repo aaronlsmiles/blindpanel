@@ -1,0 +1,158 @@
+{
+  "format": 1,
+  "take_id": "syn-a",
+  "engine": "synthetic",
+  "model": "ffmpeg",
+  "round": "r0",
+  "shot": "S1",
+  "look": "default",
+  "route": null,
+  "length_s": 5.0417,
+  "fps": 24,
+  "frames": 121,
+  "parent_id": null,
+  "keep": null,
+  "mid0": 0.2488,
+  "mid_last": 0.5939,
+  "clip_url": "../media/clip-a.mp4",
+  "drawing_url": [
+    "../media/panel-start.png",
+    "../media/panel-end.png"
+  ],
+  "poster_url": "../media/poster-a.png",
+  "width": 160,
+  "height": 90,
+  "credit": "Synthetic clip, CC0",
+  "credit_note": "Made with ffmpeg; no model involved.",
+  "original_url": "../media/clip-a.mp4",
+  "caption": "A dark bar crosses a ground that lightens: the synthetic clip behind most of this page.",
+  "staged_frames": 121,
+  "series": [
+    {
+      "frame": 0,
+      "t": 0,
+      "staged_frame": 0,
+      "mid": 0.2488
+    },
+    {
+      "frame": 6,
+      "t": 0.25,
+      "staged_frame": 6,
+      "mid": 0.3098
+    },
+    {
+      "frame": 12,
+      "t": 0.5,
+      "staged_frame": 12,
+      "mid": 0.2902
+    },
+    {
+      "frame": 18,
+      "t": 0.75,
+      "staged_frame": 18,
+      "mid": 0.2588
+    },
+    {
+      "frame": 24,
+      "t": 1,
+      "staged_frame": 24,
+      "mid": 0.3098
+    },
+    {
+      "frame": 30,
+      "t": 1.25,
+      "staged_frame": 30,
+      "mid": 0.3899
+    },
+    {
+      "frame": 36,
+      "t": 1.5,
+      "staged_frame": 36,
+      "mid": 0.3805
+    },
+    {
+      "frame": 42,
+      "t": 1.75,
+      "staged_frame": 42,
+      "mid": 0.3412
+    },
+    {
+      "frame": 48,
+      "t": 2,
+      "staged_frame": 48,
+      "mid": 0.3766
+    },
+    {
+      "frame": 54,
+      "t": 2.25,
+      "staged_frame": 54,
+      "mid": 0.4588
+    },
+    {
+      "frame": 60,
+      "t": 2.5,
+      "staged_frame": 60,
+      "mid": 0.4722
+    },
+    {
+      "frame": 66,
+      "t": 2.75,
+      "staged_frame": 66,
+      "mid": 0.4275
+    },
+    {
+      "frame": 72,
+      "t": 3,
+      "staged_frame": 72,
+      "mid": 0.4431
+    },
+    {
+      "frame": 78,
+      "t": 3.25,
+      "staged_frame": 78,
+      "mid": 0.5293
+    },
+    {
+      "frame": 84,
+      "t": 3.5,
+      "staged_frame": 84,
+      "mid": 0.5608
+    },
+    {
+      "frame": 90,
+      "t": 3.75,
+      "staged_frame": 90,
+      "mid": 0.5194
+    },
+    {
+      "frame": 96,
+      "t": 4,
+      "staged_frame": 96,
+      "mid": 0.5177
+    },
+    {
+      "frame": 102,
+      "t": 4.25,
+      "staged_frame": 102,
+      "mid": 0.5958
+    },
+    {
+      "frame": 108,
+      "t": 4.5,
+      "staged_frame": 108,
+      "mid": 0.6431
+    },
+    {
+      "frame": 114,
+      "t": 4.75,
+      "staged_frame": 114,
+      "mid": 0.608
+    },
+    {
+      "frame": 120,
+      "t": 5,
+      "staged_frame": 120,
+      "mid": 0.5939
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>blindpanel viewers, worst case</title>
+<link rel="stylesheet" href="../../dist/viewers/style.css">
+<style>
+  :root { color-scheme: light dark; --page: #ecebe7; --text: #1c1915; --muted: #574e44; --rule: #cfcec7; }
+  @media (prefers-color-scheme: dark) { :root { --page: #23201c; --text: #ecebe6; --muted: #b3aa9e; --rule: #37332d; } }
+  body { margin: 0; background: var(--page); color: var(--text); font: 400 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 56rem; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-size: 1.5rem; margin: 0 0 4px; }
+  h2 { font-size: 1.125rem; margin: 40px 0 4px; }
+  section { border-top: 1px solid var(--rule); margin-top: 24px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Worst case</h1>
+
+  <section id="caption-section">
+    <h2>A long caption</h2>
+    <bp-clip-compare id="caption" src="takes/take-a.json">
+      <figure>
+        <video controls muted preload="none" width="160" height="90" src="media/clip-a.mp4" aria-label="Synthetic clip"></video>
+        <figcaption id="long-caption">Counterrevolutionaries, internationalization and an unbrokenstringofcharactersthatwouldnotfitanycolumnatallwithoutbeingwrappedsomewhere: this caption goes on for a good while. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. 日本語の長い説明文もここに入ります。😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀</figcaption>
+      </figure>
+    </bp-clip-compare>
+  </section>
+
+  <section id="noseries-section">
+    <h2>A take without a series, and a one-frame clip</h2>
+    <bp-clip-compare id="one" src="takes/take-one.json"></bp-clip-compare>
+    <bp-scrubber id="one-scrub" for="one"></bp-scrubber>
+  </section>
+
+  <section id="long-section">
+    <h2>A thirty-second clip</h2>
+    <bp-clip-compare id="thirty" src="takes/take-long.json"></bp-clip-compare>
+    <bp-scrubber id="thirty-scrub" for="thirty" break-frame="400" break-label="a break near the end of the clip, with a long label"></bp-scrubber>
+  </section>
+</main>
+<script type="module">
+  import { defineViewers } from "../../dist/viewers/index.js";
+  defineViewers();
+</script>
+</body>
+</html>
