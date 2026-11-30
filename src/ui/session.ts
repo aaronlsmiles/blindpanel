@@ -406,6 +406,11 @@ export function mountSession(el: HTMLElement, study: Study, opts: SessionOptions
     else if (s.kind === "practice") announce(`Practice ${s.n} of ${s.of}`);
   }
 
+  // practice is not part of the submission, and neither is how it was answered
+  const noteKeyboard = () => {
+    if (!inPractice()) state.keyboardUsed = true;
+  };
+
   function onKey(e: KeyboardEvent) {
     if (!state.shortcuts || e.metaKey || e.ctrlKey || e.altKey || !order) return;
     const s = steps[state.step];
@@ -421,7 +426,7 @@ export function mountSession(el: HTMLElement, study: Study, opts: SessionOptions
       const input = target.querySelector<HTMLInputElement>(`input[value="${pressed}"]`);
       if (!input) return; // that question has no such option (ordinal scales have five, choices up to twelve)
       e.preventDefault();
-      state.keyboardUsed = true;
+      noteKeyboard();
       input.checked = true;
       input.dispatchEvent(new Event("change", { bubbles: true }));
       const label = input.closest("label")?.querySelector(".bp-lab")?.textContent ?? "";
@@ -432,7 +437,7 @@ export function mountSession(el: HTMLElement, study: Study, opts: SessionOptions
     if (e.key === "Enter" && e.shiftKey) {
       e.preventDefault();
       if (canGoBack(state.step)) {
-        state.keyboardUsed = true;
+        noteKeyboard();
         go(state.step - 1);
       }
       return;
@@ -440,21 +445,21 @@ export function mountSession(el: HTMLElement, study: Study, opts: SessionOptions
     if (e.key === "Enter" && !control) {
       if (s.kind === "intro" || ((s.kind === "panel" || s.kind === "clip" || s.kind === "practice") && stepComplete(s))) {
         e.preventDefault();
-        state.keyboardUsed = true;
+        noteKeyboard();
         go(state.step + 1);
       }
       return;
     }
     if (e.key === " " && video && !control && tag !== "INPUT" && tag !== "LABEL") {
       e.preventDefault();
-      state.keyboardUsed = true;
+      noteKeyboard();
       if (video.paused) void video.play()?.catch(() => {});
       else video.pause();
       return;
     }
     if ((e.key === "r" || e.key === "R") && video && !control) {
       e.preventDefault();
-      state.keyboardUsed = true;
+      noteKeyboard();
       video.currentTime = 0;
       void video.play()?.catch(() => {});
     }
