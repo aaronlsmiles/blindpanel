@@ -1,0 +1,330 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "format": {
+      "type": "number",
+      "const": 1
+    },
+    "take_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "clip_url": {
+      "type": "string",
+      "minLength": 1
+    },
+    "fps": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "frames": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+    },
+    "engine": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "model": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "round": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "shot": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "look": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "route": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "parent_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "keep": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "length_s": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "holds": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "lasts": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "mid0": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "mid_mean": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "mid_max": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "mid_last": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "mid_rise": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "pixel_churn": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "motion_share": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "flow_median": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "colour_added": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "loop_check": {
+      "anyOf": [
+        {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string",
+              "const": "still"
+            }
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "chamfer_mean_px": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "chamfer_max_px": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "drift_mean_px": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "drift_max_px": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "drawing_url": {
+      "anyOf": [
+        {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "poster_url": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "width": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "height": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "credit": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "credit_note": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "original_url": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "caption": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "staged_frames": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "series": {
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "frame": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "t": {
+                "type": "number",
+                "minimum": 0
+              },
+              "staged_frame": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "mid": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "frame",
+              "t"
+            ],
+            "additionalProperties": {}
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "format",
+    "take_id",
+    "clip_url",
+    "fps",
+    "frames"
+  ],
+  "additionalProperties": {}
+}
