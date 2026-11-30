@@ -25,6 +25,15 @@
       "import": "./dist/ui/index.js"
     },
     "./ui/style.css": "./dist/ui/style.css",
+    "./viewers": {
+      "types": "./dist/viewers/index.d.ts",
+      "import": "./dist/viewers/index.js"
+    },
+    "./viewers/schema": {
+      "types": "./dist/viewers/schema.d.ts",
+      "import": "./dist/viewers/schema.js"
+    },
+    "./viewers/style.css": "./dist/viewers/style.css",
     "./server": {
       "types": "./dist/server/index.d.ts",
       "import": "./dist/server/index.js"
