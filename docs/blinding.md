@@ -17,6 +17,6 @@ Served in `study.json`, so they must name no model: each clip's `group` label (w
 - **Embedded provenance.** Byte-exact clips keep what their makers embedded. StillDrawn's Runway and MiniMax clips carry C2PA content credentials, and a visitor who downloads a clip and inspects it can read them. Re-encoding would strip them but would break the release's byte-identity (and its request not to re-encode), so the example keeps the bytes and says so.
 - **Public releases.** If the clips are published elsewhere (StillDrawn's are, with a `mapping.json` from the release's own opaque codes to cells), a visitor can match bytes or frames. blindpanel's codes are seeded separately from the release's, so they do not match it directly.
 - **This repository.** `study.yaml` maps every code to its item, as it must. Blinding is a property of the page, not a secret.
-- **People.** Someone who has seen the clips before is not blind. v0.2 may add an optional "seen these already?" flag.
+- **People.** Someone who has seen the clips before is not blind. The kit has no "seen these already?" flag; a study that needs one asks it as a question.
 
 For a casual visitor, these limits change nothing. For a study whose result depends on blinding, use media that carry no provenance, or say what yours carry, as StillDrawn's example does.

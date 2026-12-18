@@ -19,4 +19,4 @@
 5. **No tally** (`modes.public.tally: false`), `noindex` on every page and header, no third-party scripts, and no platform participant id on the page, in the URL or in the store.
 6. **Several studies in one sitting:** mount the next study after the previous one's answers are stored, with a break screen between them.
 
-A reference host built this way serves StillDrawn's hosted rating studies to paid raters.
+The author's paid rating studies for StillDrawn run on a host built this way; that host is not part of this repository. For a public study embedded in your own page, start from `examples/synthetic/host/`.

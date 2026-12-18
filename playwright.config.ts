@@ -5,6 +5,7 @@ const SD = 5311;
 const CH = 5312;
 const KIT = 5313;
 const VW = 5314;
+const HOST = 5315;
 const stilldrawn = !!process.env.BP_STILLDRAWN; // needs the network (media on R2)
 
 const sizes = [
@@ -24,7 +25,7 @@ export default defineConfig({
     ...sizes.flatMap((s) =>
       schemes.map((colorScheme) => ({
         name: `${s.name}-${colorScheme}`,
-        testMatch: stilldrawn ? /.*\.spec\.ts/ : /(synthetic|choice|kit|viewers|viewers-seek)\.spec\.ts/,
+        testMatch: stilldrawn ? /.*\.spec\.ts/ : /(synthetic|choice|kit|host|viewers|viewers-seek)\.spec\.ts/,
         use: { ...devices["Desktop Chrome"], viewport: s.viewport, isMobile: "isMobile" in s, hasTouch: "hasTouch" in s, colorScheme },
       })),
     ),
@@ -50,6 +51,11 @@ export default defineConfig({
     {
       command: `node bin/blindpanel.mjs dev examples/rating-kit/study.yaml --port ${KIT} --out .blindpanel/e2e/rating-kit`,
       url: `http://localhost:${KIT}/`,
+      reuseExistingServer: !process.env.CI,
+    },
+    {
+      command: `node bin/blindpanel.mjs build examples/synthetic/study.yaml --out .blindpanel/e2e/host && node examples/synthetic/host/server.mjs .blindpanel/e2e/host ${HOST}`,
+      url: `http://localhost:${HOST}/`,
       reuseExistingServer: !process.env.CI,
     },
     ...(stilldrawn

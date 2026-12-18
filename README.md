@@ -6,7 +6,7 @@ Blinded human rating of generated video, as a kit. You write one `study.yaml`, a
 - an export that analysis scripts can read
 - the agreement maths that shows a rater where they land against a reference panel and against automatic metrics
 
-MIT licence. Version 0.4.0. Live demo: [stilldrawn.studionephele.com/rate](https://stilldrawn.studionephele.com/rate). [Film](https://media.studionephele.com/films/v1/blindpanel/16x9.mp4). There you rate clips from the [StillDrawn](https://doi.org/10.5281/zenodo.23072784) benchmark and see how your answers compare with its six raters'.
+MIT licence. Version 0.6.0. Live demo: [stilldrawn.studionephele.com/rate](https://stilldrawn.studionephele.com/rate). [Film](https://media.studionephele.com/films/v1/blindpanel/16x9.mp4). There you rate clips from the [StillDrawn](https://doi.org/10.5281/zenodo.23072784) benchmark and see how your answers compare with its six raters'.
 
 ```bash
 git clone <this repo> blindpanel && cd blindpanel
@@ -123,7 +123,7 @@ Nothing else is stored: no names, accounts, cookies, IP addresses or user agents
 | `src/ui` | `mountSession`, `mountResults`, the standalone page; no framework |
 | `src/server` | submit, tally and keep-warm handlers; memory, file and Supabase stores |
 | `sql/schema.sql` | the Supabase schema: row-level security forced with no policies, daily and total caps |
-| `examples/synthetic` | three one-second CC0 clips; runs offline, used by CI |
+| `examples/synthetic` | three one-second CC0 clips; runs offline, used by CI; `host/` mounts the panel in a host's own page |
 | `examples/choice` | choice questions on stills and clips; CC0, offline |
 | `examples/stilldrawn` | the StillDrawn human check (CC BY 4.0; see its ATTRIBUTION.md) |
 

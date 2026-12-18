@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- A handover pack in `docs/handover/` for a team taking the kit over cold: README (reading order), ARCHITECTURE (flow, exports, CLI, SQL, tests and known gaps a to n), INTEGRATION-CHECKLIST (numbered steps from clone to deploy, and recipes for common changes), DESIGN-INTENT (the rules not to undo by accident, with their recorded reasons), TELEMETRY (what is sent, stored and counted, and what is not) and PICKUP-LOG (two cold pickups by fresh AI agents: no blocking stall; the six minor ones fixed). Documentation only; no change to the package.
+- `examples/synthetic/host/`: a reference host page that mounts the panel with `mountSession` and `mountResults` in a page of its own, with a small Node server over `blindpanel/server`'s handlers; `examples/synthetic/README.md`; `e2e/host.spec.ts` runs it in the four default projects (144 end-to-end tests).
+- Docs: README's version line reads 0.6.0; `docs/deploy.md` points at the host example; `docs/blinding.md` no longer promises a "seen these already?" flag; `docs/hosted.md` no longer points at a host outside this repository.
+
 ## 0.6.0 (2026-11-30)
 
 - Viewers: `blindpanel/viewers` (JS), `blindpanel/viewers/style.css` and `blindpanel/viewers/schema`. Two framework-free custom elements in the light DOM, styled in `@layer blindpanel` through the `--bp-*` tokens: `<bp-clip-compare>` (a clip beside its source panels, or two clips on one clock in time, with per-clip fps and frame count; play, frame step, speed, "play both from the start"; credits and the original's link; an author's caption kept) and `<bp-scrubber for="id">` (a curve of a per-frame measure with frame 0's baseline, a break marker, click, drag and keyboard seeking as a slider, a text table, an honest empty state). They couple by events only (`bp-take`, `bp-timeupdate`, `bp-seek`). One input path, a `src` holding a take JSON URL, with a shared fetch cache and `loadTake`, `loadTakesIndex`. Server-rendered `<video controls>`, image and caption inside the element still work without JavaScript and are upgraded. `preload="none"`, a poster, reserved size and an off-screen pause; no autoplay unless asked, never under reduced motion. See docs/viewers.md.

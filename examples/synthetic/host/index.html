@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Rate three clips: a host page for the synthetic study</title>
+<style>
+  /* Declared before the kit's stylesheet so the order is: reset, then blindpanel.
+     Anything unlayered below beats both. */
+  @layer reset, blindpanel;
+  @layer reset {
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    button { color: inherit; }
+  }
+  :root { color-scheme: light dark; --page: #e2e2de; --text: #1c1915; }
+  @media (prefers-color-scheme: dark) { :root { --page: #1c1915; --text: #e2e2de; } }
+  body { background: var(--page); color: var(--text); font: 16px/1.5 system-ui, sans-serif; }
+  .host { max-width: 56rem; margin: 0 auto; padding: 24px 16px 48px; }
+  .host h1 { margin: 0 0 8px; font-size: 1.5rem; }
+  .host > p { margin: 0 0 24px; }
+</style>
+<link rel="stylesheet" href="/kit/ui/style.css">
+<!-- A bundler resolves "blindpanel/ui" for you; a plain page needs this map. -->
+<script type="importmap">{ "imports": { "blindpanel/ui": "/kit/ui/index.js" } }</script>
+</head>
+<body>
+<main class="host">
+  <h1>Rate three clips</h1>
+  <p>This page belongs to the host. The rating panel below is the kit's, mounted into one container; the heading, this paragraph and the page's colours are the host's own.</p>
+  <div id="panel"></div>
+</main>
+<script type="module">
+  import { mountSession, mountResults } from "blindpanel/ui";
+
+  const panel = document.getElementById("panel");
+  const study = await (await fetch("study.json")).json();
+
+  const session = mountSession(panel, study);
+  session.on("complete", async ({ submission }) => {
+    // reveal.json is fetched only now, so model names never reach the page while the visitor is rating
+    const reveal = await (await fetch(study.endpoints.reveal)).json();
+    session.destroy();
+    mountResults(panel, {
+      study,
+      reveal,
+      submission,
+      onSubmit: async () => {
+        const r = await fetch(study.endpoints.submit, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(submission),
+        });
+        return { ok: r.ok, status: r.status };
+      },
+      // the tally is edge-cached in production; `fresh` asks for it past the cache once, after this visitor's own opt-in
+      loadTally: async ({ fresh }) => {
+        const r = await fetch(study.endpoints.tally + (fresh ? `?fresh=${crypto.randomUUID()}` : ""));
+        if (!r.ok) throw new Error(String(r.status));
+        return r.json();
+      },
+    });
+  });
+</script>
+</body>
+</html>

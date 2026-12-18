@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My page</title>
+<link rel="stylesheet" href="/kit/ui/style.css">
+<script type="importmap">{ "imports": { "blindpanel/ui": "/kit/ui/index.js" } }</script>
+</head>
+<body>
+<h1>My page</h1>
+<div id="panel"></div>
+<script type="module">
+  import { mountSession, mountResults } from "blindpanel/ui";
+  const panel = document.getElementById("panel");
+  const study = await (await fetch("study.json")).json();
+  const session = mountSession(panel, study);
+  session.on("complete", async ({ submission }) => {
+    const reveal = await (await fetch(study.endpoints.reveal)).json();
+    session.destroy();
+    mountResults(panel, {
+      study, reveal, submission,
+      onSubmit: async () => {
+        const r = await fetch(study.endpoints.submit, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(submission),
+        });
+        return { ok: r.ok, status: r.status };
+      },
+      loadTally: async ({ fresh }) => {
+        const r = await fetch(study.endpoints.tally + (fresh ? `?fresh=${crypto.randomUUID()}` : ""));
+        if (!r.ok) throw new Error(String(r.status));
+        return r.json();
+      },
+    });
+  });
+</script>
+</body>
+</html>
