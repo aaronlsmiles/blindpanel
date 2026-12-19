@@ -149,6 +149,30 @@ A caption is one line of wording, shown on each clip screen (and practice screen
 
 `first_block` and `extend_size` are order design, like `grouped` and `repeats`: they are not wording, so they are outside the instrument hash and changing them does not fail `verify` against the lock. A registered study should therefore also record the sha256 of its built `study.json`, which carries them.
 
+### Marks (optional ticks, never scored)
+
+```yaml
+parts:
+  clips:
+    marks_heading: Marks, not scored      # optional; this is the default
+    marks:                                # 1 to 6
+      - { id: snap-slight, label: "Snap at start or end: slight" }
+      - { id: snap-big, label: "Snap at start or end: big" }
+      - { id: standout, label: Standout }
+      - { id: poor, label: Poor }
+```
+
+Marks are checkboxes under a scored clip's questions, for a rater's own notes ("flag this one"). They are not answers: nothing waits on them, they are not on stills or in practice, and they never touch a score, a flag, the tally, the statistics, the reference ratings or `verify`'s coverage check. Ticking nothing is normal.
+
+| Key | Rule | Refused when |
+|---|---|---|
+| `marks` | 1–6 items of `{id, label}`; `label` 1–200 characters, `**bold**` as elsewhere | none, or more than six; a duplicate `id`; an `id` that is also a question id (baseline questions included) |
+| `marks_heading` | optional, 1–120 characters | there are no `marks` |
+
+`id` follows the question id pattern. The marks and the heading are served in `study.json` (compile fills the default heading), so, like captions, they name no model. They are inside the instrument lock, in the order given: changing a label, the order or the heading fails `blindpanel verify` until `instrument` is bumped and `blindpanel lock` is run. A study without marks hashes as before.
+
+A submission carries only what was ticked: `marks: { clips: { <clip code>: [<mark id>, …] } }`. Codes must be in the submission's order, ids declared and not repeated; empty lists are dropped, and when none is left `marks` is left out. A study without marks refuses a submission that has a `marks` key. The format stays `blindpanel/1`. The store keeps `marks` on the row only when present (Supabase: a `marks jsonb not null default '{}'` column, see [deploy.md](deploy.md)), and `blindpanel export` writes each visitor's marks in their `ratings-V….json` (`marks`, by the clip's `ref`) and in `marks.csv`; `ratings.csv` is unchanged.
+
 ### Practice
 
 ```yaml
