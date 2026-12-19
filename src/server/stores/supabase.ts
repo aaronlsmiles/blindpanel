@@ -47,13 +47,14 @@ export function supabaseStore(o: SupabaseOptions): Store {
     },
     tally,
     async rows(study) {
-      const select = "study,instrument,session,item_order,answers,delivery,flags,received_day";
+      const select = "study,instrument,session,item_order,answers,marks,delivery,flags,received_day";
       const r = await f(`${base}/rest/v1/submissions?study=eq.${encodeURIComponent(study)}&select=${select}&order=id`, {
         headers: headers({ "accept-profile": schema }),
       });
       if (!r.ok) await fail("select", r);
-      const rows = (await r.json()) as (Omit<Row, "order"> & { item_order: Row["order"] })[];
-      return rows.map(({ item_order, ...x }) => ({ ...x, order: item_order }));
+      const rows = (await r.json()) as (Omit<Row, "order" | "marks"> & { item_order: Row["order"]; marks?: Row["marks"] | Record<string, never> | null })[];
+      // the column's default is {}: a row with no ticks has no marks key, as in the other stores
+      return rows.map(({ item_order, marks, ...x }) => ({ ...x, order: item_order, ...(marks && "clips" in marks ? { marks: marks as Row["marks"] } : {}) }));
     },
     async ping() {
       await tally("keepwarm", 1);

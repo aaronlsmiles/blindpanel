@@ -6,7 +6,7 @@
 -- browser never talks to the database.
 --
 -- Nothing personal is stored: a random session id, the answers, the order the
--- visitor saw, delivery facts (autoplay, keyboard, a rounded duration, the UI
+-- visitor saw, any marks they ticked (version 0.7, optional), delivery facts (autoplay, keyboard, a rounded duration, the UI
 -- version), flags, and the day it arrived. No IP, user agent, cookie or time.
 
 create schema if not exists blindpanel;
@@ -18,12 +18,18 @@ create table if not exists blindpanel.submissions (
   session      uuid   not null,
   item_order   jsonb  not null check (jsonb_typeof(item_order) = 'object' and pg_column_size(item_order) < 4096),
   answers      jsonb  not null check (jsonb_typeof(answers) = 'object' and pg_column_size(answers) < 8192),
+  -- optional per-clip ticks (0.7); {} when none. The tally and flags never read it.
+  marks        jsonb  not null default '{}' check (jsonb_typeof(marks) = 'object' and pg_column_size(marks) < 4096),
   delivery     jsonb  not null check (jsonb_typeof(delivery) = 'object' and pg_column_size(delivery) < 1024),
   -- flags mark rows for the tally to leave out; they never reject a row
   flags        text[] not null default '{}' check (flags <@ array['straightline', 'too_fast']::text[]),
   received_day date   not null default current_date,
   unique (study, session)
 );
+
+-- 0.7: a database made by an earlier version gains the column here; the same line is a no-op on a new one
+alter table blindpanel.submissions
+  add column if not exists marks jsonb not null default '{}' check (jsonb_typeof(marks) = 'object' and pg_column_size(marks) < 4096);
 
 create index if not exists submissions_received_day_idx on blindpanel.submissions (received_day);
 
