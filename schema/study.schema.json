@@ -285,6 +285,35 @@
                 "maxLength": 4000
               }
             },
+            "marks": {
+              "minItems": 1,
+              "maxItems": 6,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+                  },
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  }
+                },
+                "required": [
+                  "id",
+                  "label"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "marks_heading": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
             "repeats": {
               "type": "object",
               "properties": {

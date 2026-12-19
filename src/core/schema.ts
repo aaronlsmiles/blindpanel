@@ -68,6 +68,15 @@ const Question = z.strictObject({
   scale: Id,
 });
 
+const Mark = z.strictObject({
+  id: Id,
+  label: z
+    .string()
+    .min(1)
+    .max(200)
+    .refine((s) => !hasMarkup(s), "wording supports **bold** only, not HTML"),
+});
+
 const Scale = z.strictObject({
   /**
    * ordinal (the default): exactly 5 labelled points, 1 = low … 5 = high, with ordinal statistics.
@@ -127,6 +136,10 @@ export const StudyConfig = z
         first_block: z.strictObject({ stratify_by: z.literal("group") }).optional(),
         /** one line per group, shown on each of the group's clip screens; hashed with the wording */
         captions: z.record(Id, Wording).optional(),
+        /** unscored ticks shown under each clip's questions: a note for the rater, never a score (0.7) */
+        marks: z.array(Mark).min(1).max(6).optional(),
+        /** the heading over the marks (default "Marks, not scored") */
+        marks_heading: z.string().min(1).max(120).optional(),
         /** attention repeats: clips shown a second time at fixed positions (0.3) */
         repeats: z
           .strictObject({
@@ -192,6 +205,16 @@ export const StudyConfig = z
     }
     const qd = dup(c.questions.map((q) => q.id));
     if (qd) err(["questions"], `duplicate question id ${qd}`);
+    const marks = c.parts.clips.marks;
+    if (c.parts.clips.marks_heading !== undefined && !marks) err(["parts", "clips", "marks_heading"], "marks_heading needs parts.clips.marks");
+    if (marks) {
+      const md = dup(marks.map((m) => m.id));
+      if (md) err(["parts", "clips", "marks"], `duplicate mark id ${md}`);
+      // a mark rides in the submission beside the answers: its id must never be read as a question
+      marks.forEach((m, i) => {
+        if (c.questions.some((q) => q.id === m.id)) err(["parts", "clips", "marks", i, "id"], `mark id ${m.id} is also a question id`);
+      });
+    }
     const panels = c.items.panels.map((p) => p.id);
     const pd = dup(panels);
     if (pd) err(["items", "panels"], `duplicate panel id ${pd}`);

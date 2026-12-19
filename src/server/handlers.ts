@@ -42,7 +42,7 @@ export function createSubmitHandler(o: SubmitOptions) {
     try {
       const r = await o.store.insert({
         study: s.study, instrument: s.instrument, session: s.session, order: s.order, answers: s.answers,
-        delivery: s.delivery, flags: flagsFor(o.study, s), received_day: (o.day ?? today)(),
+        ...(s.marks ? { marks: s.marks } : {}), delivery: s.delivery, flags: flagsFor(o.study, s), received_day: (o.day ?? today)(),
       });
       if (r === "duplicate") return fail(409, "this session was already submitted");
       if (r === "cap") return fail(429, "the study is not taking more submissions today");

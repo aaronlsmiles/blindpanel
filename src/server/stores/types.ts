@@ -7,6 +7,8 @@ export interface Row {
   session: string;
   order: Submission["order"];
   answers: Submission["answers"];
+  /** the ticked marks, as submitted; the key is absent (not empty) when none were ticked */
+  marks?: Submission["marks"];
   delivery: Submission["delivery"];
   flags: string[];
   received_day: string;

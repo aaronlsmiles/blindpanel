@@ -77,6 +77,15 @@ export interface ClipsPart {
   first_block?: { stratify_by: "group" };
   /** grouped order (0.4): each group's clips back to back (docs/order.md, "Groups"); absent when off */
   grouped?: true;
+  /** optional, unscored ticks under a clip's questions (0.7); never in a score, a flag or the tally */
+  marks?: Mark[];
+  /** the heading over the marks; compile fills the default whenever there are marks */
+  marks_heading?: string;
+}
+
+export interface Mark {
+  id: string;
+  label: string;
 }
 
 export interface Repeats {
@@ -125,5 +134,7 @@ export interface Submission {
     baseline: Record<string, Record<string, number>>;
     clips: Record<string, Record<string, number>>;
   };
+  /** only the marks ticked, by clip code; absent when none were (and always absent from a study without marks) */
+  marks?: { clips: Record<string, string[]> };
   delivery: { autoplay: boolean; keyboard: boolean; duration_s: number; ui: string };
 }

@@ -1,5 +1,6 @@
 import { sha256Hex } from "./rng.js";
 import { isChoice } from "./scale.js";
+import { DEFAULT_MARKS_HEADING } from "./marks.js";
 import type { Study } from "./types.js";
 
 export function canonicalJson(v: unknown): string {
@@ -18,7 +19,7 @@ export function canonicalJson(v: unknown): string {
 type Wording = Pick<Study, "scales" | "questions"> & {
   parts: {
     baseline: { intro: string[] } | null;
-    clips: { intro: string[]; watch_note: string; captions?: Record<string, string> };
+    clips: { intro: string[]; watch_note: string; captions?: Record<string, string>; marks?: { id: string; label: string }[]; marks_heading?: string };
     practice?: { intro: string[]; items: { sha256?: string; group?: string; panel_sha256?: string }[] };
   };
 };
@@ -45,6 +46,8 @@ export function instrumentText(s: Wording) {
     },
     // hashed only when present, so a study without captions keeps the hash it had before they existed
     ...(s.parts.clips.captions ? { captions: s.parts.clips.captions } : {}),
+    // likewise: a study without marks keeps its hash. The wording of the ticks is part of the instrument.
+    ...(s.parts.clips.marks ? { marks: { items: s.parts.clips.marks, heading: s.parts.clips.marks_heading ?? DEFAULT_MARKS_HEADING } } : {}),
     ...(s.parts.practice
       ? { practice: { intro: s.parts.practice.intro, items: s.parts.practice.items.map(({ sha256, group, panel_sha256 }) => ({ sha256, group, panel_sha256 })) } }
       : {}),

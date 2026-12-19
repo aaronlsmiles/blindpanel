@@ -3,7 +3,7 @@ import { scaleMax } from "./scale.js";
 import type { Study, Submission } from "./types.js";
 
 export const FORMAT = "blindpanel/1";
-export const UI_VERSION = "blindpanel@0.6.0";
+export const UI_VERSION = "blindpanel@0.7.0";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
 export interface SessionState {
@@ -12,7 +12,15 @@ export interface SessionState {
   /** how many blocks the visitor finished (1, or 2 after extending) */
   blocks: number;
   answers: Submission["answers"];
+  /** ticked marks by clip code; lists may be empty, and the whole map is left out of the payload when nothing is ticked */
+  marks?: Record<string, string[]>;
   delivery: { autoplay: boolean; keyboard: boolean; seconds: number };
+}
+
+/** `{ marks: { clips } }` without the empty lists, or nothing at all when no list is left. */
+function ticked(marks: Record<string, string[]> | undefined): Pick<Submission, "marks"> {
+  const clips = Object.fromEntries(Object.entries(marks ?? {}).filter(([, ids]) => ids.length));
+  return Object.keys(clips).length ? { marks: { clips } } : {};
 }
 
 /** The opt-in payload. No timestamps, names or free text: a rounded duration only. */
@@ -25,6 +33,7 @@ export function buildSubmission(study: Study, s: SessionState): Submission {
     session: s.session,
     order: { baseline: used.flatMap((b) => b.baseline), clips: used.flatMap((b) => b.clips) },
     answers: s.answers,
+    ...ticked(s.marks),
     delivery: {
       autoplay: s.delivery.autoplay,
       keyboard: s.delivery.keyboard,
@@ -63,6 +72,23 @@ function answersFor(raw: unknown, codes: string[], questions: Asked[], part: str
   return out;
 }
 
+/** Validates `marks` against the clips this submission orders and the ids the study declares. */
+function marksFor(raw: unknown, codes: string[], declared: string[] | undefined): Pick<Submission, "marks"> | string {
+  if (raw === undefined) return {};
+  if (!declared) return "this study has no marks";
+  if (!isObj(raw) || Object.keys(raw).some((k) => k !== "clips") || !isObj(raw.clips)) return "marks must be an object with only clips";
+  const out: Record<string, string[]> = {};
+  for (const [code, ids] of Object.entries(raw.clips)) {
+    if (!codes.includes(code)) return `marks.clips.${code} is not a clip in the order`;
+    if (!Array.isArray(ids) || ids.some((x) => typeof x !== "string")) return `marks.clips.${code} must be a list of mark ids`;
+    const bad = ids.find((x) => !declared.includes(x));
+    if (bad !== undefined) return `marks.clips.${code}: unknown mark ${bad}`;
+    if (new Set(ids).size !== ids.length) return `marks.clips.${code} names a mark twice`;
+    if (ids.length) out[code] = ids as string[];
+  }
+  return ticked(out);
+}
+
 /** Shared by the page and the server. Rebuilds the value, so unknown fields never reach a store. */
 export async function validateSubmission(study: Study, body: unknown): Promise<Validation> {
   const bad = (error: string): Validation => ({ ok: false, status: 400, error });
@@ -94,6 +120,9 @@ export async function validateSubmission(study: Study, body: unknown): Promise<V
   const baseline = answersFor(answers.baseline ?? {}, baseCodes, qs("baseline"), "baseline");
   if (typeof baseline === "string") return bad(baseline);
 
+  const marks = marksFor(body.marks, clipCodes, study.parts.clips.marks?.map((m) => m.id));
+  if (typeof marks === "string") return bad(marks);
+
   const d = isObj(body.delivery) ? body.delivery : null;
   if (!d) return bad("delivery must be an object");
   if (typeof d.autoplay !== "boolean" || typeof d.keyboard !== "boolean") return bad("delivery.autoplay and delivery.keyboard must be booleans");
@@ -109,6 +138,7 @@ export async function validateSubmission(study: Study, body: unknown): Promise<V
       session: body.session,
       order: { baseline: baseCodes, clips: clipCodes },
       answers: { baseline, clips },
+      ...marks,
       delivery: { autoplay: d.autoplay, keyboard: d.keyboard, duration_s: d.duration_s as number, ui: d.ui },
     },
   };

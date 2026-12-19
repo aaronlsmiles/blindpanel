@@ -1,5 +1,6 @@
 import { assignCodes } from "./codes.js";
 import { instrumentText, textHash } from "./lock.js";
+import { DEFAULT_MARKS_HEADING } from "./marks.js";
 import { isRemote, type StudyConfig } from "./schema.js";
 import { maxFor } from "./scale.js";
 import type { Metric, Question, Reveal, Study } from "./types.js";
@@ -116,6 +117,9 @@ export async function compile(c: StudyConfig, io: CompileIO): Promise<Compiled> 
       ...(grouped ? { grouped: true as const } : {}),
       ...(c.parts.clips.first_block ? { first_block: c.parts.clips.first_block } : {}),
       ...(c.parts.clips.captions ? { captions: c.parts.clips.captions } : {}),
+      ...(c.parts.clips.marks
+        ? { marks: c.parts.clips.marks.map(({ id, label }) => ({ id, label })), marks_heading: c.parts.clips.marks_heading ?? DEFAULT_MARKS_HEADING }
+        : {}),
       ...(rep
         ? {
             repeats: {
