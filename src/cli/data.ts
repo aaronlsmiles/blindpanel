@@ -38,11 +38,14 @@ const optionLabel = (l: Loaded, question: string, v: number) => {
  * Writes one ratings-V0001.json… per visitor, in the reference shape
  * ({rater, instrument, ratings: [{clip, <question>…}], baseline: [{panel, <question>}]}),
  * items keyed by their `ref` and listed in the order the visitor saw them, plus a tidy CSV.
- * Session UUIDs are never exported.
+ * Marks, when anyone ticked any, go in a `marks` map in the visitor's file (clip ref -> mark ids) and
+ * in marks.csv, never among the ratings. Session UUIDs are never exported.
  */
 export function exportRows(l: Loaded, rows: Row[], out: string) {
   mkdirSync(out, { recursive: true });
   const csv = ["visitor,instrument,part,position,item,question,score,flags,option"];
+  const markCsv = ["visitor,instrument,position,item,mark,label"];
+  const markLabel = (id: string) => plainText(l.study.parts.clips.marks?.find((m) => m.id === id)?.label ?? "");
   rows.forEach((r, i) => {
     const visitor = `V${String(i + 1).padStart(4, "0")}`;
     const file = {
@@ -50,9 +53,16 @@ export function exportRows(l: Loaded, rows: Row[], out: string) {
       instrument: r.instrument,
       ratings: r.order.clips.map((c) => ({ clip: l.refs.clips[c] ?? c, ...r.answers.clips[c] })),
       baseline: r.order.baseline.map((p) => ({ panel: l.refs.panels[p] ?? p, ...r.answers.baseline[p] })),
+      ...(r.marks
+        ? { marks: Object.fromEntries(r.order.clips.filter((c) => r.marks!.clips[c]).map((c) => [l.refs.clips[c] ?? c, r.marks!.clips[c]])) }
+        : {}),
       flags: r.flags,
     };
     writeFileSync(join(out, `ratings-${visitor}.json`), JSON.stringify(file, null, 1) + "\n");
+    r.order.clips.forEach((code, pos) => {
+      for (const id of r.marks?.clips[code] ?? [])
+        markCsv.push([visitor, r.instrument, pos + 1, l.refs.clips[code] ?? code, id, markLabel(id)].map(csvCell).join(","));
+    });
     for (const [part, order, refs] of [
       ["clips", r.order.clips, l.refs.clips],
       ["baseline", r.order.baseline, l.refs.panels],
@@ -64,6 +74,7 @@ export function exportRows(l: Loaded, rows: Row[], out: string) {
     }
   });
   writeFileSync(join(out, "ratings.csv"), csv.join("\n") + "\n");
+  if (markCsv.length > 1) writeFileSync(join(out, "marks.csv"), markCsv.join("\n") + "\n");
   return rows.length;
 }
 

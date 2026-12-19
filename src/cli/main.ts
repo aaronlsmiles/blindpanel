@@ -20,6 +20,7 @@ const HELP = `blindpanel <command> [study.yaml] [options]
   lock <study.yaml> [--force]     record the wording's hash in study.lock.json
   export <study.yaml> --out dir [--store file|supabase] [--data dir]
                                   write ratings-V0001.json… and ratings.csv
+                                  (and marks.csv, when anyone ticked a mark)
   report <study.yaml> [--store file|supabase] [--data dir]
                                   crowd agreement against the panel and the metrics
 `;
