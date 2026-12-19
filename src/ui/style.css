@@ -275,6 +275,61 @@
     content: " ✓";
   }
 
+  /* marks: optional ticks that are never scored. Quieter than a question: no raised buttons, a dashed
+     rule, small muted text and plain checkboxes, so they are not mistaken for the scale */
+  .bp-marks {
+    border: 0;
+    border-top: 1px dashed var(--bp-line);
+    margin: 0 0 var(--bp-gap);
+    padding: 8px 0 0;
+    min-width: 0;
+  }
+  .bp-marks-legend {
+    float: left;
+    width: 100%;
+    padding: 0;
+    margin-bottom: 4px;
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--bp-muted);
+  }
+  .bp-marks-legend + * {
+    clear: both;
+  }
+  .bp-marks-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 20px;
+  }
+  .bp-mark {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    min-height: 36px;
+    font-size: 14px;
+    color: var(--bp-muted);
+    cursor: pointer;
+  }
+  .bp-mark-box {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--bp-ink);
+    cursor: pointer;
+  }
+  .bp-mark:has(.bp-mark-box:checked) {
+    color: var(--bp-ink);
+  }
+  @media (max-width: 719px), (pointer: coarse) {
+    .bp-marks-list {
+      flex-direction: column;
+    }
+    .bp-mark {
+      min-height: 44px;
+    }
+  }
+
   /* navigation */
   .bp-nav {
     display: flex;

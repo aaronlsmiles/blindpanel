@@ -1,4 +1,5 @@
 import { participantOrder, type ParticipantOrder } from "../core/order.js";
+import { DEFAULT_MARKS_HEADING } from "../core/marks.js";
 import { buildSubmission } from "../core/payload.js";
 import { randomUuid } from "../core/session-id.js";
 import { isChoice, keyValue, scaleMax, valueKey } from "../core/scale.js";
@@ -54,6 +55,8 @@ interface Saved {
   step: number;
   blocks: number;
   answers: Submission["answers"];
+  /** marks ticked, by clip code; a clip with none ticked has no entry. Not answers: nothing waits on them. */
+  marks?: Record<string, string[]>;
   seconds: number;
   keyboardUsed: boolean;
   shortcuts: boolean;
@@ -212,6 +215,38 @@ export function mountSession(el: HTMLElement, study: Study, opts: SessionOptions
     return fs;
   }
 
+  /**
+   * Optional ticks under a clip's questions. A plain checkbox group rather than a question: it has no
+   * `bp-q` class, so the number-key handler never takes it for one, and nothing waits on it.
+   */
+  function marksGroup(code: string, onChange: () => void) {
+    const declared = study.parts.clips.marks;
+    if (!declared) return null;
+    const on = new Set(state.marks?.[code] ?? []);
+    const group = h(
+      "fieldset",
+      { class: "bp-marks", "data-bp": "marks" },
+      h("legend", { class: "bp-marks-legend" }, study.parts.clips.marks_heading ?? DEFAULT_MARKS_HEADING),
+    );
+    const list = h("div", { class: "bp-marks-list" });
+    for (const m of declared) {
+      const box = h("input", { type: "checkbox", class: "bp-mark-box", value: m.id, checked: on.has(m.id) });
+      box.addEventListener("change", () => {
+        if (box.checked) on.add(m.id);
+        else on.delete(m.id);
+        // declared order, so the saved and submitted lists do not depend on the order of ticking
+        const ids = declared.map((x) => x.id).filter((id) => on.has(id));
+        state.marks ??= {};
+        if (ids.length) state.marks[code] = ids;
+        else delete state.marks[code];
+        onChange();
+      });
+      list.append(h("label", { class: "bp-mark" }, box, h("span", {}, rich(m.label))));
+    }
+    group.append(list);
+    return group;
+  }
+
   function nav(i: number, nextLabel = "Next") {
     const back = h("button", { type: "button", class: "bp-btn", disabled: !canGoBack(i), "data-bp": "back" }, "Back");
     const next = h("button", { type: "button", class: "bp-btn bp-primary", disabled: !stepComplete(steps[i]), "data-bp": "next" }, nextLabel);
@@ -324,6 +359,8 @@ export function mountSession(el: HTMLElement, study: Study, opts: SessionOptions
     }
     const questions = questionsOf(part);
     questions.forEach((q, k) => put(screen, question(q, part, s.code, part !== "baseline" && questions.length > 1 ? k + 1 : null, onChange)));
+    // marks go with a scored clip only: not a still, and never practice (whose answers are not kept)
+    if (s.kind === "clip") put(screen, marksGroup(s.code, persist));
     put(screen, navEl, shortcutsToggle(questions));
   }
 
@@ -371,6 +408,7 @@ export function mountSession(el: HTMLElement, study: Study, opts: SessionOptions
       order: order!,
       blocks: state.blocks,
       answers: answersForBlocks(),
+      marks: marksForBlocks(),
       delivery: { autoplay, keyboard: state.keyboardUsed, seconds: state.seconds },
     });
     emit("complete", { submission, blocks: state.blocks });
@@ -382,6 +420,13 @@ export function mountSession(el: HTMLElement, study: Study, opts: SessionOptions
     const pick = (part: "baseline" | "clips", codes: string[]) =>
       Object.fromEntries(codes.map((c) => [c, { ...state.answers[part][c] }]));
     return { baseline: pick("baseline", used.flatMap((b) => b.baseline)), clips: pick("clips", used.flatMap((b) => b.clips)) };
+  }
+
+  /** Only the marks on clips of the finished blocks, and only ids the study declares. */
+  function marksForBlocks(): Record<string, string[]> {
+    const declared = new Set(study.parts.clips.marks?.map((m) => m.id));
+    const used = order!.blocks.slice(0, state.blocks).flatMap((b) => b.clips);
+    return Object.fromEntries(used.map((c) => [c, (state.marks?.[c] ?? []).filter((id) => declared.has(id))]));
   }
 
   function render() {

@@ -1,11 +1,12 @@
 # yaml-language-server: $schema=../../schema/study.schema.json
 # The 0.5 rating keys on one small study that runs offline: a practice round, a first block with one clip from each
-# group, a caption per group, the extension in blocks of two, and a reference panel of one rater.
+# group, a caption per group, the extension in blocks of two, and a reference panel of one rater. 0.7 adds marks:
+# optional ticks under each scored clip's questions, never scored.
 # Media are copies of examples/synthetic/media (CC0).
 blindpanel: 1
 id: rating-kit
 title: A practice and blocks test study
-instrument: "1"
+instrument: "2"
 privacy: >-
   No names, accounts, cookies, IP addresses or browser details are stored. Opting in sends a random session id, your
   answers, their order and a rounded duration, and your answers may be published as open data.
@@ -61,6 +62,11 @@ parts:
     captions:
       box: A box on a plain ground.
       grid: A grid of lines, **blurring** as it moves.
+    marks:
+      - { id: snap-slight, label: "Snap at start or end: slight" }
+      - { id: snap-big, label: "Snap at start or end: big" }
+      - { id: standout, label: Standout }
+      - { id: poor, label: Poor }
 items:
   panels:
     - { id: panel-box, ref: p01, file: panel-box.png }

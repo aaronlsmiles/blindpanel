@@ -25,7 +25,7 @@ export default defineConfig({
     ...sizes.flatMap((s) =>
       schemes.map((colorScheme) => ({
         name: `${s.name}-${colorScheme}`,
-        testMatch: stilldrawn ? /.*\.spec\.ts/ : /(synthetic|choice|kit|host|viewers|viewers-seek)\.spec\.ts/,
+        testMatch: stilldrawn ? /.*\.spec\.ts/ : /(synthetic|choice|kit|marks|host|viewers|viewers-seek)\.spec\.ts/,
         use: { ...devices["Desktop Chrome"], viewport: s.viewport, isMobile: "isMobile" in s, hasTouch: "hasTouch" in s, colorScheme },
       })),
     ),
