@@ -28,6 +28,7 @@ Built by `buildSubmission` (src/core/payload.ts:18-35) and re-checked by `valida
 | `delivery.keyboard` | whether shortcut keys were used outside practice | boolean, :99 |
 | `delivery.duration_s` | time on rated screens, rounded to 10 s | integer 0 to 86,400, :31, :100 |
 | `delivery.ui` | the kit version, `blindpanel@0.6.0` | short version string, :6, :101 |
+| `marks.clips` (0.7.0) | per code, the ids of the marks ticked; left out when nothing was ticked | only codes in the order, only the study's declared mark ids; refused when the study has no marks (`marksFor` in src/core/payload.ts) |
 
 Notes, all from the code:
 - The validator rebuilds the object from these fields only, "so unknown fields never reach a store" (src/core/payload.ts:66; tests/payload.test.ts:37).
@@ -46,6 +47,7 @@ One row per submission in `blindpanel.submissions` (sql/schema.sql:14-26):
 | `item_order` | `order` (under 4 KB) |
 | `answers` | `answers` (under 8 KB) |
 | `delivery` | `delivery` (under 1 KB) |
+| `marks` (0.7.0) | `marks`, `{}` when nothing was ticked (under 4 KB; sql/schema.sql) |
 | `flags` | `straightline` and/or `too_fast`, set by the server (src/server/flags.ts) |
 | `received_day` | the date, set by the trigger; the client's value is overwritten (sql/schema.sql:53) |
 

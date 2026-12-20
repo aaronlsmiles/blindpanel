@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (0.7.0)
+## 0.7.0 (2026-12-20)
 
 - Marks: `parts.clips.marks` (1–6 `{id, label}`) and `marks_heading` (default "Marks, not scored"). Optional, unscored checkboxes under a scored clip's questions, for a rater's own flags such as "Standout" or "Poor". They are native checkboxes in their own group (not a question: the 1–5 keys still answer only questions), never on stills or in practice, kept with the saved progress (reload and Back keep them), and never touch a score, flag, tally, statistic, reference rating or `verify` check. A mark `id` must be unique and not a question id. The marks and heading are served in `study.json` and hashed in the lock only when present, so a study without marks keeps its hash. See docs/config.md, "Marks".
 - Submissions may carry `marks: { clips: { <code>: [<id>, …] } }` (format stays `blindpanel/1`); empty lists are dropped and `marks` is omitted when nothing was ticked. A study without marks refuses a submission with a `marks` key. Store rows carry `marks` only when present, so a study without marks stores exactly the rows it did before. `blindpanel export` adds a `marks` map to each visitor's file and a `marks.csv`.

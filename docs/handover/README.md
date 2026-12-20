@@ -4,6 +4,8 @@ For a developer on an outside engineering team who is taking over blindpanel, th
 
 Facts in the pack are checked against version 0.6.0 of the code, as of 18 December 2026. "I" in the pack is the AI coding agent that wrote and checked it for the author on that day, reporting what it ran. If a claim and the code disagree, the code wins: tell the next person.
 
+Version 0.7.0 (20 December 2026) added marks: optional, unscored tick boxes under a clip's questions. The pack was not re-checked line by line for 0.7.0, so line numbers stay as of 0.6.0. What marks send and store is in [TELEMETRY.md](TELEMETRY.md); the rest is in CHANGELOG.md (0.7.0) and docs/config.md ("Marks").
+
 ## Reading order
 
 1. This page.
