@@ -1,4 +1,3 @@
-import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -154,7 +153,8 @@ describe("sql/schema.sql: marks", () => {
   });
 
   test("applying the schema over a 0.6.0 database adds the column and keeps its rows", async () => {
-    const old = execFileSync("git", ["show", "7de3cc9:sql/schema.sql"], { cwd: join(import.meta.dirname, ".."), encoding: "utf8" });
+    // a committed copy, not git history: CI clones are shallow
+    const old = readFileSync(join(import.meta.dirname, "fixtures/schema-0.6.0.sql"), "utf8");
     const legacy = new PGlite();
     try {
       await legacy.exec("create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;");

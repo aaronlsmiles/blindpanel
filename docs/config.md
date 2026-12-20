@@ -173,6 +173,10 @@ Marks are checkboxes under a scored clip's questions, for a rater's own notes ("
 
 A submission carries only what was ticked: `marks: { clips: { <clip code>: [<mark id>, …] } }`. Codes must be in the submission's order, ids declared and not repeated; empty lists are dropped, and when none is left `marks` is left out. A study without marks refuses a submission that has a `marks` key. The format stays `blindpanel/1`. The store keeps `marks` on the row only when present (Supabase: a `marks jsonb not null default '{}'` column, see [deploy.md](deploy.md)), and `blindpanel export` writes each visitor's marks in their `ratings-V….json` (`marks`, by the clip's `ref`) and in `marks.csv`; `ratings.csv` is unchanged.
 
+When a study offers marks and keeps the default `privacy` line, compile serves a version that adds "any marks you ticked", because the opt-in sends them. A `privacy` line you write yourself is served as written, so say there that marks are sent.
+
+The Supabase column holds at most 4 KB of marks per submission (`pg_column_size(marks) < 4096`, sql/schema.sql); the validator checks only the whole 16 KB body. Short ids keep a full session far below that (four ids of about ten characters ticked on every one of 18 clips comes to about 1 KB), but long ids across many clips can pass validation and then be refused by the database, so keep mark ids short.
+
 ### Practice
 
 ```yaml

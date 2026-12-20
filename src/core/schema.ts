@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { MIN_REPEAT_CHANCE, repeatPlacementChance } from "./order.js";
+import { DEFAULT_PRIVACY } from "./marks.js";
 import { hasMarkup, plainText } from "./text.js";
 
 const Wording = z
@@ -95,9 +96,7 @@ export const StudyConfig = z
     title: z.string().min(1).max(120),
     /** the instrument version; bump it whenever any wording changes */
     instrument: z.string().regex(/^[A-Za-z0-9._-]{1,32}$/),
-    privacy: Wording.prefault(
-      "No names, accounts, cookies, IP addresses or browser details are stored. Opting in sends a random session id, your answers, their order and a rounded duration.",
-    ),
+    privacy: Wording.prefault(DEFAULT_PRIVACY),
     media: z.strictObject({
       /** an https URL, or a folder next to study.yaml (copied into the build) */
       base: z.string().min(1),

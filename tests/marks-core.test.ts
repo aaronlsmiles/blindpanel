@@ -77,6 +77,22 @@ describe("marks: compile", () => {
     const syn = (await loadExample("synthetic")).study;
     expect(await sha256Hex(JSON.stringify(syn))).toBe("bdbe0c3e91ce1fe0cc957eb0e25401a9b442efa04825daa1b58b0ed9557bdd51");
   });
+  test("the default privacy line says marks are sent when a study offers them", async () => {
+    const { study } = await kitStudy(NO_GROUPS, withMarks);
+    expect(study.privacy).toBe(
+      "No names, accounts, cookies, IP addresses or browser details are stored. Opting in sends a random session id, your answers, any marks you ticked, their order and a rounded duration.",
+    );
+  });
+  test("a study without marks keeps the default privacy line word for word", async () => {
+    const { study } = await kitStudy(NO_GROUPS);
+    expect(study.privacy).toBe(
+      "No names, accounts, cookies, IP addresses or browser details are stored. Opting in sends a random session id, your answers, their order and a rounded duration.",
+    );
+  });
+  test("an author's own privacy line is kept, marks or not", async () => {
+    const { study } = await kitStudy(NO_GROUPS, (c) => { withMarks(c); c.privacy = "Our own words."; });
+    expect(study.privacy).toBe("Our own words.");
+  });
   test("the marks are never in reveal.json", async () => {
     const c = await kitStudy(NO_GROUPS, withMarks);
     expect(JSON.stringify(c.reveal)).not.toMatch(/Standout/);

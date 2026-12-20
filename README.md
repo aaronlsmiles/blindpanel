@@ -99,6 +99,7 @@ scales:
 Opting in sends:
 - a random session id
 - your answers and the order you saw them in
+- any marks you ticked, in a study that offers them (optional boxes under a clip)
 - whether autoplay and keyboard shortcuts were used
 - the time taken, rounded to 10 seconds
 

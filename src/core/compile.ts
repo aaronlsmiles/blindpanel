@@ -1,6 +1,6 @@
 import { assignCodes } from "./codes.js";
 import { instrumentText, textHash } from "./lock.js";
-import { DEFAULT_MARKS_HEADING } from "./marks.js";
+import { DEFAULT_MARKS_HEADING, DEFAULT_PRIVACY, DEFAULT_PRIVACY_WITH_MARKS } from "./marks.js";
 import { isRemote, type StudyConfig } from "./schema.js";
 import { maxFor } from "./scale.js";
 import type { Metric, Question, Reveal, Study } from "./types.js";
@@ -181,7 +181,7 @@ export async function compile(c: StudyConfig, io: CompileIO): Promise<Compiled> 
     parts,
     modes: { public: { ...c.modes.public } },
     endpoints: { ...c.endpoints },
-    privacy: c.privacy,
+    privacy: c.parts.clips.marks && c.privacy === DEFAULT_PRIVACY ? DEFAULT_PRIVACY_WITH_MARKS : c.privacy,
   };
 
   const reveal: Reveal = {
