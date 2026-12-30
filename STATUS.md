@@ -63,7 +63,7 @@ Closed 30 Oct 2026 (Aaron), with a caveat; the evidence is in the explorer's STA
 - The 34 StillDrawn objects on R2 stay.
 - Phase 4 starts in a fresh session.
 
-## Links: demo https://stilldrawn.studionephele.com/rate · film https://media.studionephele.com/films/v1/blindpanel/16x9.mp4 (9x16.mp4, .vtt) · repo https://github.com/aaronlsmiles/blindpanel · release https://github.com/aaronlsmiles/blindpanel/releases/tag/v0.1.0
+## Links: demo https://stilldrawn.studionephele.com/rate · film https://media.studionephele.com/films/v5/blindpanel/16x9.mp4 (9x16.mp4, .vtt) · repo https://github.com/aaronlsmiles/blindpanel · release https://github.com/aaronlsmiles/blindpanel/releases/tag/v0.1.0
 
 ## Next
 
